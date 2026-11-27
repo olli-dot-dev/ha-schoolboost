@@ -1,0 +1,16 @@
+{
+  "json": {
+    "items": [
+      {
+        "type": "announcement",
+        "id": "n-1",
+        "title": "Schulfest",
+        "body": "<p>Am <b>Samstag</b> ist Schulfest.</p><p>Alle sind eingeladen&nbsp;!</p>",
+        "occurredAt": "2026-11-30T12:00:00.000Z",
+        "isRead": false,
+        "scope": "school",
+        "actionUrl": "/news/n-1"
+      }
+    ]
+  }
+}

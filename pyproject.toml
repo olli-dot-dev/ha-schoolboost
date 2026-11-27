@@ -1,0 +1,57 @@
+[project]
+name = "ha-schoolboost"
+version = "0.1.0"
+description = "Unofficial read-only Home Assistant integration for schoolboost (parents)"
+requires-python = ">=3.14.2"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "pytest-homeassistant-custom-component==0.13.375",
+  "mypy>=1.10",
+  "ruff>=0.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "--cov=custom_components.schoolboost --cov-report=term-missing"
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.mypy]
+python_version = "3.14"
+files = ["custom_components"]
+strict = true
+ignore_missing_imports = false
+
+[tool.ruff]
+target-version = "py314"
+line-length = 88
+extend-exclude = ["dev"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "COM812",
+  "CPY001",
+  "D203",
+  "D213",
+  "EM101",
+  "EM102",
+  "TRY003",
+  "TC001",
+  "TC002",
+  "TC003",
+  "ANN401", # defensive parsing of untyped API payloads
+  "D401",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"custom_components/**" = ["ARG001", "ARG002", "ARG004"]
+"tests/**" = ["S101", "PLR2004", "D", "ANN401", "SLF001", "FBT001", "ARG001", "PLR0913", "PLR0917", "S105", "S106", "ARG002", "PLC0415", "S311", "RUF059", "C416"]

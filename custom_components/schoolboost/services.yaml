@@ -1,0 +1,16 @@
+refresh:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: schoolboost
+    scope:
+      required: false
+      default: messages
+      selector:
+        select:
+          translation_key: scope
+          options:
+            - messages
+            - all

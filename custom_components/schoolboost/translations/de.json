@@ -1,0 +1,369 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "schoolboost",
+        "description": "Inoffizielle, rein lesende Integration – keine Verbindung zur schoolboost GmbH. Anmeldung mit dem Eltern-Konto.",
+        "data": {
+          "email": "E-Mail",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Erneut anmelden",
+        "description": "Passwort für {email} eingeben.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-Mail oder Passwort falsch.",
+      "two_factor_unsupported": "Für dieses Konto ist Zwei-Faktor-Anmeldung aktiv. Das wird in dieser Version nicht unterstützt.",
+      "not_a_parent": "Dieses Konto ist kein Eltern-Konto (oder hat keine aktive Schule).",
+      "cannot_connect": "schoolboost ist nicht erreichbar.",
+      "protocol_outdated": "schoolboost hat die API geändert. Bitte die Integration aktualisieren.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Dieses Konto ist bereits eingerichtet.",
+      "reauth_successful": "Erneute Anmeldung erfolgreich.",
+      "wrong_account": "Das ist ein anderes Konto."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Zeitplan und Optionen",
+        "description": "Zeitfenster je Tagestyp als `HH:MM-HH:MM=Minuten`, z. B. `06:00-08:00=5, 08:00-16:00=10`. Lücken nutzen „sonst“. Untergrenze 2 Minuten; zwischen zwei Abgleichen liegen immer mindestens 120 s. {detail}",
+        "data": {
+          "windows_school_day": "Schultag: Fenster",
+          "default_school_day": "Schultag: sonst (min)",
+          "windows_eve_of_school_day": "Vorabend Schultag: Fenster",
+          "default_eve_of_school_day": "Vorabend Schultag: sonst (min)",
+          "windows_free_day": "Freier Tag: Fenster",
+          "default_free_day": "Freier Tag: sonst (min)",
+          "daily_time": "Uhrzeit Tagesabruf",
+          "websocket_enabled": "Echtzeit-Verbindung (WebSocket)",
+          "websocket_max_interval": "WebSocket nur bei Intervall ≤ (min)",
+          "max_text_length": "Max. Textlänge im Sensorzustand",
+          "debug_slow_mode": "Dev-Modus: alle Intervalle mind. 30 min"
+        },
+        "data_description": {
+          "windows_school_day": "Fenster als `HH:MM-HH:MM=Minuten`, durch Komma getrennt",
+          "windows_eve_of_school_day": "Fenster als `HH:MM-HH:MM=Minuten`, durch Komma getrennt",
+          "windows_free_day": "Fenster als `HH:MM-HH:MM=Minuten`, durch Komma getrennt"
+        }
+      }
+    },
+    "error": {
+      "window_invalid_format": "Ungültiges Format: {detail}",
+      "window_invalid_time": "Ungültige Uhrzeit: {detail}",
+      "window_end_before_start": "Ende liegt vor dem Beginn: {detail}",
+      "window_interval_too_small": "Intervall unter 2 Minuten: {detail}",
+      "window_overlap": "Fenster überschneiden sich: {detail}"
+    }
+  },
+  "issues": {
+    "rpc_protocol_outdated": {
+      "title": "schoolboost: API-Version geändert",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: API-Version geändert",
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert, bis ein Update installiert ist.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          }
+        },
+        "error": {
+          "still_failing": "Weiterhin fehlerhaft, die Integration bleibt pausiert.",
+          "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "Integration ist nicht geladen."
+        }
+      }
+    },
+    "ws_protocol_outdated": {
+      "title": "schoolboost: Echtzeit-Protokoll geändert",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: Echtzeit-Protokoll geändert",
+            "description": "schoolboost hat das WebSocket-Protokoll (bisher Version {old}) geändert. Die Integration ({title}) ist pausiert, bis ein Update installiert ist.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          }
+        },
+        "error": {
+          "still_failing": "Weiterhin fehlerhaft, die Integration bleibt pausiert.",
+          "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "Integration ist nicht geladen."
+        }
+      }
+    },
+    "auth_failed": {
+      "title": "schoolboost: Anmeldung fehlgeschlagen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: Anmeldung fehlgeschlagen",
+            "description": "Anmeldung bei schoolboost fehlgeschlagen ({title}, {procedure}, HTTP {status}). Die Integration ist pausiert. Automatische Anmeldeversuche finden zum Schutz des Kontos höchstens alle 6 Stunden statt.\n\nMit „Absenden“ startet die erneute Anmeldung (Passwort eingeben)."
+          }
+        },
+        "error": {
+          "still_failing": "Weiterhin fehlerhaft, die Integration bleibt pausiert.",
+          "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "Integration ist nicht geladen."
+        }
+      }
+    },
+    "rate_limited": {
+      "title": "schoolboost: Anfragen begrenzt",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: Anfragen begrenzt",
+            "description": "schoolboost begrenzt die Anfragen ({title}). Intervalle prüfen. Frühestens erneut versuchen: {retry_after}.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          }
+        },
+        "error": {
+          "still_failing": "Weiterhin fehlerhaft, die Integration bleibt pausiert.",
+          "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "Integration ist nicht geladen."
+        }
+      }
+    },
+    "session_revoked": {
+      "title": "schoolboost: Sitzung beendet",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: Sitzung beendet",
+            "description": "Die schoolboost-Sitzung von {title} wurde beendet. Möglicherweise wurde die Sitzung durch eine Anmeldung auf einem anderen Gerät beendet. Es erfolgt keine automatische Neuanmeldung, damit sich Integration und Handy-App nicht gegenseitig abmelden.\n\nMit „Absenden“ startet die erneute Anmeldung (Passwort eingeben)."
+          }
+        },
+        "error": {
+          "still_failing": "Weiterhin fehlerhaft, die Integration bleibt pausiert.",
+          "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "Integration ist nicht geladen."
+        }
+      }
+    },
+    "request_budget_exceeded": {
+      "title": "schoolboost: Anfragebudget erreicht",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: Anfragebudget erreicht",
+            "description": "Die Integration ({title}) hat ihr Anfragebudget erreicht und pausiert zum Schutz des Accounts. Erneut versuchen frühestens: {retry_after}.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          }
+        },
+        "error": {
+          "still_failing": "Weiterhin fehlerhaft, die Integration bleibt pausiert.",
+          "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "Integration ist nicht geladen."
+        }
+      }
+    },
+    "api_error": {
+      "title": "schoolboost: API-Fehler",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: API-Fehler",
+            "description": "schoolboost hat mit HTTP {status} auf {procedure} geantwortet: {message}{zod}. Bei „zodError“ hat sich vermutlich die Datenstruktur der API geändert. Frühestens erneut versuchen: {retry_after}.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          }
+        },
+        "error": {
+          "still_failing": "Weiterhin fehlerhaft, die Integration bleibt pausiert.",
+          "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "Integration ist nicht geladen."
+        }
+      }
+    },
+    "api_unreachable": {
+      "title": "schoolboost: nicht erreichbar",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: nicht erreichbar",
+            "description": "schoolboost war dreimal hintereinander nicht erreichbar ({title}, {message}). Die Integration ist pausiert.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          }
+        },
+        "error": {
+          "still_failing": "Weiterhin fehlerhaft, die Integration bleibt pausiert.",
+          "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "Integration ist nicht geladen."
+        }
+      }
+    },
+    "websocket_error": {
+      "title": "schoolboost: Echtzeit-Fehler",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: Echtzeit-Fehler",
+            "description": "Die Echtzeit-Verbindung meldete einen Fehler ({title}, {message}). Die Integration ist pausiert.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          }
+        },
+        "error": {
+          "still_failing": "Weiterhin fehlerhaft, die Integration bleibt pausiert.",
+          "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "Integration ist nicht geladen."
+        }
+      }
+    }
+  },
+  "device": {
+    "account": {
+      "name": "schoolboost Konto"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "unread_messages": {
+        "name": "Ungelesene Nachrichten"
+      },
+      "unread_notifications": {
+        "name": "Ungelesene Mitteilungen"
+      },
+      "last_message": {
+        "name": "Letzte Nachricht"
+      },
+      "last_notification": {
+        "name": "Letzte Mitteilung"
+      },
+      "sick_leaves_open": {
+        "name": "Krankmeldungen"
+      },
+      "next_holiday": {
+        "name": "Nächste Ferien"
+      },
+      "day_type": {
+        "name": "Tagestyp",
+        "state": {
+          "school_day": "Schultag",
+          "eve_of_school_day": "Vorabend Schultag",
+          "free_day": "Freier Tag"
+        }
+      },
+      "next_update": {
+        "name": "Nächster Abgleich"
+      },
+      "poll_interval": {
+        "name": "Abfrageintervall"
+      },
+      "requests_today": {
+        "name": "Anfragen heute"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "OK",
+          "paused": "Pausiert"
+        }
+      },
+      "chat_last_message": {
+        "name": "Letzte Nachricht"
+      },
+      "chat_unread": {
+        "name": "Ungelesen"
+      },
+      "class": {
+        "name": "Klasse"
+      },
+      "lessons_today": {
+        "name": "Stunden heute"
+      },
+      "school_start_today": {
+        "name": "Schulbeginn heute"
+      },
+      "school_end_today": {
+        "name": "Schulende heute"
+      },
+      "next_lesson": {
+        "name": "Nächste Stunde"
+      },
+      "lessons_tomorrow": {
+        "name": "Stunden nächster Schultag"
+      }
+    },
+    "binary_sensor": {
+      "new_messages": {
+        "name": "Neue Nachrichten"
+      },
+      "websocket": {
+        "name": "Echtzeit-Verbindung"
+      },
+      "api_paused": {
+        "name": "Pausiert"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Termine"
+      }
+    },
+    "event": {
+      "new_message": {
+        "name": "Neue Nachricht",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_message": "Neue Nachricht"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Aktualisieren",
+      "description": "Sofortiger Abgleich (frühestens 120 s nach dem letzten, nicht im Pause-Zustand).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konto",
+          "description": "Nur dieses Konto (sonst alle)."
+        },
+        "scope": {
+          "name": "Umfang",
+          "description": "Nur Nachrichten oder alles inkl. Stundenplan/Kalender."
+        }
+      }
+    }
+  },
+  "selector": {
+    "scope": {
+      "options": {
+        "messages": "Nachrichten",
+        "all": "Alles"
+      }
+    }
+  },
+  "exceptions": {
+    "paused": {
+      "message": "Integration pausiert, siehe Reparaturen."
+    },
+    "too_soon": {
+      "message": "Zu früh: nächster Abgleich frühestens in {seconds} s."
+    },
+    "no_entry": {
+      "message": "Kein geladenes schoolboost-Konto gefunden."
+    }
+  }
+}

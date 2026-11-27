@@ -1,0 +1,107 @@
+{
+  "json": {
+    "messages": [
+      {
+        "id": "m-5",
+        "chatId": "chat-channel-1",
+        "createdAt": "2026-12-02T08:10:00.000Z",
+        "updatedAt": "2026-12-02T08:10:00.000Z",
+        "content": "Neue Nachricht zwei",
+        "sender": {
+          "id": "s-m-5",
+          "fullName": "Lehrkraft A",
+          "shortName": "LKA"
+        },
+        "hasAttachments": false,
+        "attachments": [],
+        "isEdited": false,
+        "deletedAt": null,
+        "pollId": null,
+        "replyToId": null,
+        "systemKind": null
+      },
+      {
+        "id": "m-sys",
+        "chatId": "chat-channel-1",
+        "createdAt": "2026-12-02T08:06:00.000Z",
+        "updatedAt": "2026-12-02T08:06:00.000Z",
+        "content": "",
+        "sender": {
+          "id": "s-m-sys",
+          "fullName": "Lehrkraft A",
+          "shortName": "LKA"
+        },
+        "hasAttachments": false,
+        "attachments": [],
+        "isEdited": false,
+        "deletedAt": null,
+        "pollId": null,
+        "replyToId": null,
+        "systemKind": "MEMBER_JOINED"
+      },
+      {
+        "id": "m-del",
+        "chatId": "chat-channel-1",
+        "createdAt": "2026-12-02T08:05:00.000Z",
+        "updatedAt": "2026-12-02T08:05:00.000Z",
+        "content": "",
+        "sender": {
+          "id": "s-m-del",
+          "fullName": "Lehrkraft A",
+          "shortName": "LKA"
+        },
+        "hasAttachments": false,
+        "attachments": [],
+        "isEdited": false,
+        "deletedAt": "2026-12-02T08:07:00.000Z",
+        "pollId": null,
+        "replyToId": null,
+        "systemKind": null
+      },
+      {
+        "id": "m-4",
+        "chatId": "chat-channel-1",
+        "createdAt": "2026-12-02T08:00:00.000Z",
+        "updatedAt": "2026-12-02T08:00:00.000Z",
+        "content": "Neue Nachricht eins",
+        "sender": {
+          "id": "s-m-4",
+          "fullName": "Lehrkraft A",
+          "shortName": "LKA"
+        },
+        "hasAttachments": true,
+        "attachments": [
+          {
+            "id": "a1"
+          }
+        ],
+        "isEdited": false,
+        "deletedAt": null,
+        "pollId": null,
+        "replyToId": null,
+        "systemKind": null
+      },
+      {
+        "id": "m-3",
+        "chatId": "chat-channel-1",
+        "createdAt": "2026-12-01T09:00:00.000Z",
+        "updatedAt": "2026-12-01T09:00:00.000Z",
+        "content": "Elternbrief: Wandertag am Freitag.",
+        "sender": {
+          "id": "s-m-3",
+          "fullName": "Lehrkraft A",
+          "shortName": "LKA"
+        },
+        "hasAttachments": false,
+        "attachments": [],
+        "isEdited": false,
+        "deletedAt": null,
+        "pollId": null,
+        "replyToId": null,
+        "systemKind": null
+      }
+    ],
+    "nextCursor": null,
+    "hasMore": false
+  }
+}

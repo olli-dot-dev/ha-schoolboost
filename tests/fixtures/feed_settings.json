@@ -1,0 +1,7 @@
+{
+  "json": {
+    "icsUrl": "https://example.invalid/ics/secret",
+    "visibleCalendars": [],
+    "timezone": "Europe/Berlin"
+  }
+}

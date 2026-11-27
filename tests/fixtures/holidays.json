@@ -1,0 +1,21 @@
+{
+  "json": {
+    "stateCode": "NW",
+    "holidays": [
+      {
+        "start": "2026-12-23",
+        "end": "2027-01-06",
+        "name": "Weihnachtsferien",
+        "type": "school_vacation",
+        "year": 2026
+      },
+      {
+        "start": "2026-12-25",
+        "end": "2026-12-25",
+        "name": "1. Weihnachtstag",
+        "type": "public_holiday",
+        "year": 2026
+      }
+    ]
+  }
+}

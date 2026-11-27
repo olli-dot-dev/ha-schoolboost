@@ -1,0 +1,92 @@
+# schoolboost für Home Assistant (inoffiziell)
+
+> **Inoffiziell.** Diese Integration steht in keiner Verbindung zur schoolboost GmbH.
+> Sie ist **rein lesend**: Sie markiert nichts als gelesen, sendet nichts und erscheint
+> in schoolboost nicht als „online“.
+
+Bringt die Eltern-Sicht von [schoolboost](https://schule.schoolboost.de) nach Home Assistant –
+vor allem **neue Kanal-/Chat-Nachrichten** (Elternbriefe), dazu Mitteilungen, Stundenplan,
+Krankmeldungen, Termine und Ferien.
+
+## Installation
+
+HACS → Benutzerdefinierte Repositories → `https://github.com/olli-dot-dev/ha-schoolboost`
+(Kategorie Integration) → installieren → HA neu starten → *Einstellungen → Geräte & Dienste →
+Integration hinzufügen → schoolboost*. Anmeldung mit E-Mail und Passwort des **Eltern-Kontos**.
+Zwei-Faktor-Anmeldung wird in v1 nicht unterstützt.
+
+## Was du bekommst
+
+**Gerät „schoolboost Konto“:** ungelesene Nachrichten/Mitteilungen, letzte Nachricht,
+letzte Mitteilung, „Neue Nachrichten“ (Binärsensor), Krankmeldungen, nächste Ferien,
+Kalender (Termine + Ferien/Feiertage), Event-Entität „Neue Nachricht“, dazu Diagnose
+(Tagestyp, nächster Abgleich, Intervall, Anfragen heute, Echtzeit-Verbindung, Pausiert, Status).
+
+**Ein Gerät je Kanal/Chat:** letzte Nachricht, ungelesen.
+
+**Ein Gerät je Kind:** Klasse, Stunden heute, Schulbeginn/-ende heute, nächste Stunde,
+Stunden am nächsten Schultag.
+
+### Events
+
+| Event | Daten |
+|---|---|
+| `schoolboost_new_message` | `entry_id, chat_id, chat_name, chat_type, message_id, sender, text, created_at, has_attachments, attachment_count` |
+| `schoolboost_new_notification` | `entry_id, notification_id, title, text, occurred_at` |
+| `schoolboost_paused` / `schoolboost_resumed` | `entry_id, reason` |
+
+Beim ersten Abgleich nach der Einrichtung werden keine Events gefeuert (nur Stand gemerkt).
+
+```yaml
+automation:
+  - alias: Elternbrief aufs Handy
+    triggers:
+      - trigger: event
+        event_type: schoolboost_new_message
+    actions:
+      - action: notify.mobile_app_handy
+        data:
+          title: "{{ trigger.event.data.chat_name }}"
+          message: "{{ trigger.event.data.text[:200] }}"
+```
+
+### Aktion `schoolboost.refresh`
+
+Sofortiger Abgleich (`scope: messages` oder `all`). Frühestens 120 s nach dem letzten Abgleich,
+nicht im Pause-Zustand.
+
+## Zeitplan
+
+Abgefragt wird je nach Tagestyp (Schultag / Vorabend eines Schultags / freier Tag) in
+konfigurierbaren Zeitfenstern, z. B. an Schultagen 06–08 Uhr alle 5 min, 08–16 Uhr alle 10 min,
+16–21 Uhr alle 15 min, sonst stündlich. Jedes Intervall bekommt ±15 % Zufall. Zusätzlich
+lauscht eine Echtzeit-Verbindung (nur in Fenstern mit kurzem Intervall) auf „es gibt Neues“ –
+der eigentliche Abruf läuft immer über die normale Abfrage.
+
+## Schutz des Kontos
+
+Der Account ist der echte Eltern-Zugang. Deshalb:
+
+- **Pause statt Weiterhämmern:** Jede HTTP-Fehlerantwort pausiert die Integration und legt eine
+  Reparatur an (*Einstellungen → System → Reparaturen*). Dort „erneut versuchen“ oder neu anmelden.
+  Neuladen der Integration hebt die Pause ebenfalls auf; ein HA-Neustart nicht.
+- Höchstens 1 automatischer Login-Versuch pro 6 Stunden, nie in Schleife.
+- Alle Anfragen nacheinander, mind. 0,5 s Abstand, harter Deckel 40/Stunde und 400/Tag.
+- Ehrlicher User-Agent, keine Anhänge, keine Telemetrie.
+
+## Datenschutz
+
+Zugangsdaten und Nachrichteninhalte werden nicht geloggt; die Diagnosedaten enthalten nur
+Zähler und Status. Nachrichtentexte landen – wie bei jeder Integration – in Zuständen/Attributen
+und damit im Recorder von Home Assistant.
+
+## Entwicklung
+
+```bash
+uv sync
+uv run pytest
+uv run ruff check . && uv run mypy
+```
+
+Tests laufen ausschließlich gegen Fixtures. Für manuelle Live-Tests: Option „Dev-Modus“
+(alle Intervalle ≥ 30 min) und `dev/live_check.py` (gibt nur Strukturen aus, keine Inhalte).

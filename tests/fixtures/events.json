@@ -1,0 +1,28 @@
+{
+  "json": {
+    "events": [
+      {
+        "id": "e-1",
+        "title": "Elternabend",
+        "description": "<p>Aula</p>",
+        "link": null,
+        "start": "2026-12-03T18:00:00.000Z",
+        "end": "2026-12-03T19:30:00.000Z",
+        "allDay": false,
+        "category": "school",
+        "customColor": null
+      },
+      {
+        "id": "e-2",
+        "title": "Projekttag",
+        "description": null,
+        "link": null,
+        "start": "2026-12-10",
+        "end": "2026-12-10",
+        "allDay": true,
+        "category": "school",
+        "customColor": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "json": {
+    "chats": [
+      {
+        "id": "chat-channel-1",
+        "type": "CHANNEL",
+        "name": "Elternbriefe 5b",
+        "description": "",
+        "isPublic": false,
+        "unreadCount": 2,
+        "lastMessageAt": "2026-12-01T09:00:00.000Z",
+        "messages": [
+          {
+            "id": "m-3",
+            "chatId": "chat-channel-1",
+            "createdAt": "2026-12-01T09:00:00.000Z",
+            "updatedAt": "2026-12-01T09:00:00.000Z",
+            "content": "Elternbrief: Wandertag am Freitag.\nBitte festes Schuhwerk.",
+            "sender": {
+              "id": "s-m-3",
+              "fullName": "Lehrkraft A",
+              "shortName": "LKA"
+            },
+            "hasAttachments": false,
+            "attachments": [],
+            "isEdited": false,
+            "deletedAt": null,
+            "pollId": null,
+            "replyToId": null,
+            "systemKind": null
+          }
+        ]
+      },
+      {
+        "id": "chat-direct-1",
+        "type": "DIRECT",
+        "name": "Lehrkraft B",
+        "description": null,
+        "isPublic": false,
+        "unreadCount": 0,
+        "lastMessageAt": "2026-11-30T15:00:00.000Z",
+        "messages": [
+          {
+            "id": "d-1",
+            "chatId": "chat-direct-1",
+            "createdAt": "2026-11-30T15:00:00.000Z",
+            "updatedAt": "2026-11-30T15:00:00.000Z",
+            "content": "Danke für die Info.",
+            "sender": {
+              "id": "s-d-1",
+              "fullName": "Lehrkraft A",
+              "shortName": "LKA"
+            },
+            "hasAttachments": false,
+            "attachments": [],
+            "isEdited": false,
+            "deletedAt": null,
+            "pollId": null,
+            "replyToId": null,
+            "systemKind": null
+          }
+        ]
+      }
+    ],
+    "nextCursor": null
+  }
+}

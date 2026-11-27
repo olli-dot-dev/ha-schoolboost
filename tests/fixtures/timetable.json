@@ -1,0 +1,134 @@
+{
+  "json": {
+    "childName": "Max Muster",
+    "className": "5b",
+    "entries": [
+      {
+        "dayOfWeek": 3,
+        "durationPeriods": 1,
+        "period": {
+          "periodNumber": 1,
+          "name": "1",
+          "startTime": "08:00",
+          "endTime": "08:45"
+        },
+        "subjects": [
+          {
+            "name": "Mathe",
+            "shortName": "M",
+            "code": "MA"
+          }
+        ],
+        "teachers": [
+          {
+            "shortName": "MUE"
+          }
+        ],
+        "rooms": [
+          {
+            "name": "R101"
+          }
+        ],
+        "customSlot": null
+      },
+      {
+        "dayOfWeek": 3,
+        "durationPeriods": 1,
+        "period": {
+          "periodNumber": 2,
+          "name": "2",
+          "startTime": "08:50",
+          "endTime": "09:35"
+        },
+        "subjects": [
+          {
+            "name": "Deutsch"
+          }
+        ],
+        "teachers": [
+          {
+            "shortName": "SCH"
+          }
+        ],
+        "rooms": [
+          {
+            "name": "R102"
+          }
+        ],
+        "customSlot": null
+      },
+      {
+        "dayOfWeek": 3,
+        "durationPeriods": 1,
+        "period": {
+          "periodNumber": 6,
+          "name": "6",
+          "startTime": "12:30",
+          "endTime": "13:15"
+        },
+        "subjects": [
+          {
+            "name": "Sport"
+          }
+        ],
+        "teachers": [],
+        "rooms": [
+          {
+            "name": "Halle"
+          }
+        ],
+        "customSlot": null
+      },
+      {
+        "dayOfWeek": 4,
+        "durationPeriods": 1,
+        "period": {
+          "periodNumber": 1,
+          "name": "1",
+          "startTime": "08:00",
+          "endTime": "08:45"
+        },
+        "subjects": [
+          {
+            "name": "Englisch"
+          }
+        ],
+        "teachers": [
+          {
+            "shortName": "ENG"
+          }
+        ],
+        "rooms": [
+          {
+            "name": "R103"
+          }
+        ],
+        "customSlot": null
+      },
+      {
+        "dayOfWeek": 5,
+        "durationPeriods": 1,
+        "period": {
+          "periodNumber": 1,
+          "name": "1",
+          "startTime": "08:00",
+          "endTime": "08:45"
+        },
+        "subjects": [
+          {
+            "name": "Kunst"
+          }
+        ],
+        "teachers": [],
+        "rooms": [],
+        "customSlot": null
+      }
+    ],
+    "breaks": [],
+    "customSlots": [],
+    "visibility": {
+      "showsSubjects": true,
+      "showsRooms": true
+    }
+  }
+}

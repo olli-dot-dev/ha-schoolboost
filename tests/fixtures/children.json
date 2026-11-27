@@ -1,0 +1,11 @@
+{
+  "json": [
+    {
+      "id": "child-1",
+      "authUserId": "auth-child-1",
+      "fullName": "Max Muster",
+      "className": "5b",
+      "isOgs": true
+    }
+  ]
+}
