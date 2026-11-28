@@ -58,8 +58,8 @@ nicht im Pause-Zustand.
 ## Zeitplan
 
 Abgefragt wird je nach Tagestyp (Schultag / Vorabend eines Schultags / freier Tag) in
-konfigurierbaren Zeitfenstern, z. B. an Schultagen 06–08 Uhr alle 5 min, 08–16 Uhr alle 10 min,
-16–21 Uhr alle 15 min, sonst stündlich. Jedes Intervall bekommt ±15 % Zufall. Zusätzlich
+konfigurierbaren Zeitfenstern, standardmäßig an Schultagen 06–08 Uhr alle 30 min, 08–16 Uhr
+stündlich, 16–21 Uhr alle 90 min, sonst stündlich. Jedes Intervall bekommt ±15 % Zufall. Zusätzlich
 lauscht eine Echtzeit-Verbindung (nur in Fenstern mit kurzem Intervall) auf „es gibt Neues“ –
 der eigentliche Abruf läuft immer über die normale Abfrage.
 

@@ -35,7 +35,7 @@
     "step": {
       "init": {
         "title": "Schedule and options",
-        "description": "Windows per day type as `HH:MM-HH:MM=minutes`, e.g. `06:00-08:00=5, 08:00-16:00=10`. Gaps use “otherwise”. Minimum 2 minutes; two syncs are always at least 120 s apart. {detail}",
+        "description": "Windows per day type as `HH:MM-HH:MM=minutes`, e.g. `06:00-08:00=30, 08:00-16:00=60`. Gaps use “otherwise”. Minimum 2 minutes; two syncs are always at least 120 s apart. {detail}",
         "data": {
           "windows_school_day": "School day: windows",
           "default_school_day": "School day: otherwise (min)",

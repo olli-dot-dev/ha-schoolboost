@@ -7,16 +7,21 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from custom_components.schoolboost.const import DEFAULT_OPTIONS
+from custom_components.schoolboost.const import DEFAULT_OPTIONS as SHIPPED
 from custom_components.schoolboost.scheduler import (
     Scheduler,
     SchoolCalendar,
     WindowParseError,
     parse_windows,
+    plans_from_options,
 )
+
+from .conftest import TEST_OPTIONS
 
 # Christmas holidays from Wed 2026-12-23 to Wed 2027-01-06.
 CAL = SchoolCalendar([(date(2026, 12, 23), date(2027, 1, 6))])
+
+DEFAULT_OPTIONS = SHIPPED | TEST_OPTIONS
 
 
 def test_day_types() -> None:
@@ -130,3 +135,17 @@ async def test_next_change(hass: HomeAssistant, berlin: None) -> None:
     assert sched.next_change(_local(hass, 2026, 12, 2, 22, 0)) == _local(
         hass, 2026, 12, 3, 0, 0
     )
+
+
+def test_shipped_defaults_are_conservative() -> None:
+    """Learned live: at most hourly, twice an hour before school, WS then."""
+    sched = Scheduler(SHIPPED, CAL)
+    plans = plans_from_options(SHIPPED)
+    assert plans  # all default windows parse
+    berlin = dt_util.get_default_time_zone()
+    wednesday = datetime(2026, 12, 2, tzinfo=berlin)
+    for hour in range(24):
+        when = wednesday.replace(hour=hour)
+        expected = 30 if 6 <= hour < 8 else 60 if hour < 16 or hour >= 21 else 90
+        assert sched.interval_at(when) == expected, hour
+        assert sched.websocket_allowed(when) is (6 <= hour < 8), hour

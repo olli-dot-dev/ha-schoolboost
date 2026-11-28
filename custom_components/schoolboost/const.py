@@ -70,16 +70,18 @@ DAY_EVE: Final = "eve_of_school_day"
 DAY_FREE: Final = "free_day"
 DAY_TYPES: Final = (DAY_SCHOOL, DAY_EVE, DAY_FREE)
 
+# Conservative since the live test (2026-11-28): at most hourly, twice an hour
+# before school; the WebSocket covers that morning window for instant news.
 DEFAULT_OPTIONS: Final[dict[str, object]] = {
-    OPT_WINDOWS_SCHOOL: "06:00-08:00=5, 08:00-16:00=10, 16:00-21:00=15",
+    OPT_WINDOWS_SCHOOL: "06:00-08:00=30, 08:00-16:00=60, 16:00-21:00=90",
     OPT_DEFAULT_SCHOOL: 60,
-    OPT_WINDOWS_EVE: "08:00-17:00=60, 17:00-22:00=15",
+    OPT_WINDOWS_EVE: "08:00-17:00=60, 17:00-22:00=60",
     OPT_DEFAULT_EVE: 180,
     OPT_WINDOWS_FREE: "08:00-21:00=60",
     OPT_DEFAULT_FREE: 180,
     OPT_DAILY_TIME: "05:30:00",
     OPT_WS_ENABLED: True,
-    OPT_WS_MAX_INTERVAL: 15,
+    OPT_WS_MAX_INTERVAL: 30,
     OPT_MAX_TEXT_LENGTH: 255,
     OPT_DEBUG_SLOW: False,
 }

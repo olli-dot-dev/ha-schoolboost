@@ -220,6 +220,16 @@ def sessions(api: FakeApi) -> Generator[list[FakeSession]]:
         yield created
 
 
+# Short windows keep the scheduling tests fast and independent of the
+# (conservative) shipped defaults.
+TEST_OPTIONS: dict[str, object] = {
+    "windows_school_day": "06:00-08:00=5, 08:00-16:00=10, 16:00-21:00=15",
+    "windows_eve_of_school_day": "08:00-17:00=60, 17:00-22:00=15",
+    "websocket_max_interval": 15,
+    "websocket_enabled": False,
+}
+
+
 @pytest.fixture
 def entry(hass: HomeAssistant) -> MockConfigEntry:
     config_entry = MockConfigEntry(
@@ -233,7 +243,7 @@ def entry(hass: HomeAssistant) -> MockConfigEntry:
             CONF_SCHOOL_ID: SCHOOL_ID,
             CONF_COOKIES: {SESSION_COOKIE: "sess-1"},
         },
-        options=dict(DEFAULT_OPTIONS) | {"websocket_enabled": False},
+        options=dict(DEFAULT_OPTIONS) | TEST_OPTIONS,
     )
     config_entry.add_to_hass(hass)
     return config_entry

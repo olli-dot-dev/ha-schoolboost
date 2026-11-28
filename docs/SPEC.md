@@ -136,6 +136,8 @@ Jeder Tagestyp hat eine Liste von Fenstern `start–ende: intervall`. Lücken fa
 | `eve_of_school_day` | 08:00–17:00: 60 min · 17:00–22:00: 15 min | 180 min |
 | `free_day` | 08:00–21:00: 60 min | 180 min |
 
+> **Geändert 2026-11-28 (nach dem Live-Test):** Standard jetzt höchstens stündlich, nur vor der Schule 2×/h – `school_day` 06:00–08:00: 30 · 08:00–16:00: 60 · 16:00–21:00: 90 (sonst 60); `eve_of_school_day` 08:00–17:00: 60 · 17:00–22:00: 60 (sonst 180); `free_day` unverändert; WS-Schwellwert 30 statt 15 (WS nur morgens vor der Schule).
+
 - Untergrenze 2 min (Validierung im Options Flow + Clamp im Code).
 - Eingabe im Options Flow pragmatisch als Textfeld je Tagestyp, z. B. `06:00-08:00=5, 08:00-16:00=10, 16:00-21:00=15`, plus Zahlenfeld „sonst“. Parser mit sauberer Fehlermeldung.
 - Weitere Optionen: Uhrzeit DailyCoordinator (Standard 05:30), WebSocket an/aus (Standard an), „WebSocket nur in Fenstern mit Intervall ≤ X min“ (Standard 15 → nachts/an freien Tagen tagsüber kein WS).

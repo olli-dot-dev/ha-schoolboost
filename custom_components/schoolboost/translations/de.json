@@ -35,7 +35,7 @@
     "step": {
       "init": {
         "title": "Zeitplan und Optionen",
-        "description": "Zeitfenster je Tagestyp als `HH:MM-HH:MM=Minuten`, z. B. `06:00-08:00=5, 08:00-16:00=10`. Lücken nutzen „sonst“. Untergrenze 2 Minuten; zwischen zwei Abgleichen liegen immer mindestens 120 s. {detail}",
+        "description": "Zeitfenster je Tagestyp als `HH:MM-HH:MM=Minuten`, z. B. `06:00-08:00=30, 08:00-16:00=60`. Lücken nutzen „sonst“. Untergrenze 2 Minuten; zwischen zwei Abgleichen liegen immer mindestens 120 s. {detail}",
         "data": {
           "windows_school_day": "Schultag: Fenster",
           "default_school_day": "Schultag: sonst (min)",
