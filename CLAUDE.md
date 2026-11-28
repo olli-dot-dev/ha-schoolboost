@@ -11,7 +11,7 @@ HTTP-Fehler pausiert, Login max. 1×/6 h, Request-Deckel).
 - `coordinator.py` – Coordinators ohne `update_interval`; der Manager ruft `async_fetch()` und `async_set_updated_data()` (Fehler erreichen den Coordinator nie → Entitäten behalten Werte).
 - `scheduler.py` – Tagestypen, Zeitfenster-Parser, `plan()` mit Jitter und 120-s-Untergrenze.
 - `websocket.py` – Stealth-WS, `_send()`-Allowlist `{AUTH_REQUEST, PONG}`.
-- `storage.py` – persistenter Zustand (Cookies, Pause, Marker, Budget, letzter Login).
+- `storage.py` – persistenter Zustand (Cookies, Pause, Marker, Budget, letzter Login, Tagesdaten-Cache ohne ICS-URL; Start nutzt ihn, wenn er nach dem letzten Tages-Slot geholt wurde).
 - Nie `ConfigEntryNotReady` werfen (HA-Retries = Hämmern) – stattdessen pausieren.
 - Reload hebt Pause auf (`CoreState.running`), Neustart nicht.
 

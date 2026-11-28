@@ -65,7 +65,7 @@ from .const import (
     WS_DEBOUNCE_SECONDS,
     WS_PROTOCOL_VERSION,
 )
-from .coordinator import DailyCoordinator, MessagesCoordinator, NewItems
+from .coordinator import DailyCoordinator, DailyData, MessagesCoordinator, NewItems
 from .scheduler import Scheduler, SchoolCalendar
 from .storage import PauseInfo, StateStore
 from .websocket import RealtimeFatalError, SchoolboostRealtime
@@ -194,8 +194,15 @@ class SchoolboostManager:
             self._create_issue(self.store.state.pause)  # type: ignore[arg-type]
             self._notify()
             return
+        cached = self.daily.restore(self._last_daily_slot())
+        if cached is not None:
+            _LOGGER.debug("Using cached daily data from %s", cached.fetched_at)
+            self._apply_daily(cached)
+            self._schedule_daily()
         self.entry.async_create_background_task(
-            self.hass, self.async_cycle(daily=True), f"{DOMAIN} initial sync"
+            self.hass,
+            self.async_cycle(daily=cached is None),
+            f"{DOMAIN} initial sync",
         )
 
     async def async_stop(self) -> None:
@@ -271,10 +278,13 @@ class SchoolboostManager:
             self._schedule_next()
             self._update_ws()
 
-    async def _async_daily(self) -> None:
-        data = await self.daily.async_fetch()
+    def _apply_daily(self, data: DailyData) -> None:
         self.scheduler.calendar = SchoolCalendar(data.off_ranges)
         self.daily.async_set_updated_data(data)
+
+    async def _async_daily(self) -> None:
+        data = await self.daily.async_fetch()
+        self._apply_daily(data)
         if not self._sick_window(dt_util.now()):
             self.sick_leaves = await self.messages.async_fetch_sick_leaves()
             self._sick_fetched_at = dt_util.utcnow()
@@ -289,12 +299,11 @@ class SchoolboostManager:
 
     def _sick_due(self) -> bool:
         now = dt_util.utcnow()
+        if self._sick_fetched_at is None:
+            return True  # after a start that reused the daily cache
         if not self._sick_window(now):
             return False
-        return (
-            self._sick_fetched_at is None
-            or now - self._sick_fetched_at >= SICK_LEAVE_POLL
-        )
+        return now - self._sick_fetched_at >= SICK_LEAVE_POLL
 
     async def _async_ensure_session(self) -> None:
         session = await self.client.get_session() if self.store.state.cookies else None
@@ -404,14 +413,25 @@ class SchoolboostManager:
         )
         self._notify()
 
+    def _daily_time(self) -> time:
+        try:
+            return time.fromisoformat(str(self.options[OPT_DAILY_TIME]))
+        except ValueError:
+            return time(5, 30)
+
+    def _last_daily_slot(self) -> datetime:
+        """Earliest time the most recent scheduled daily sync could have run."""
+        at = self._daily_time()
+        now = dt_util.now()
+        slot = now.replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
+        if slot - DAILY_JITTER > now:
+            slot -= timedelta(days=1)
+        return slot - DAILY_JITTER
+
     def _schedule_daily(self) -> None:
         if self._daily_unsub is not None:
             self._daily_unsub()
-        raw = str(self.options[OPT_DAILY_TIME])
-        try:
-            at = time.fromisoformat(raw)
-        except ValueError:
-            at = time(5, 30)
+        at = self._daily_time()
         now = dt_util.now()
         target = now.replace(hour=at.hour, minute=at.minute, second=0, microsecond=0)
         if target <= now + DAILY_JITTER:
@@ -604,9 +624,21 @@ class SchoolboostManager:
         was_paused = self.paused
         self.store.state.pause = pause
         await self.store.async_save()
-        _LOGGER.warning(
-            "schoolboost paused: %s (HTTP %s, %s)", kind, http_status, procedure
-        )
+        if http_status is not None:
+            _LOGGER.warning(
+                "schoolboost paused: %s (HTTP %s on %s, %s)",
+                kind,
+                http_status,
+                procedure,
+                code,
+            )
+        else:
+            _LOGGER.warning(
+                "schoolboost paused: %s (%s, retry not before %s)",
+                kind,
+                code,
+                pause.retry_at,
+            )
         self._cancel_timers()
         self.session_checked = self.session_checked and kind not in (
             ISSUE_AUTH_FAILED,

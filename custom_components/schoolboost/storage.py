@@ -42,6 +42,8 @@ class State:
     last_login: str | None = None
     budget: dict[str, Any] = field(default_factory=dict)
     free_days_supported: bool | None = None
+    # Raw daily responses (children, timetables, events, holidays, free days).
+    daily_cache: dict[str, Any] | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> State:
@@ -59,6 +61,9 @@ class State:
             last_login=data.get("last_login"),
             budget=dict(data.get("budget") or {}),
             free_days_supported=data.get("free_days_supported"),
+            daily_cache=data.get("daily_cache")
+            if isinstance(data.get("daily_cache"), dict)
+            else None,
         )
 
     def to_dict(self) -> dict[str, Any]:

@@ -320,54 +320,55 @@ class DailyCoordinator(DataUpdateCoordinator[DailyData]):
     async def async_fetch(self) -> DailyData:
         """Children + timetables, events, holidays, free days, feed settings."""
         school = {"schoolId": self.school_id}
-        children = [
-            c
-            for raw in as_list(await self.client.rpc("parents/getChildren", school))
-            if (c := Child.parse(raw))
-        ]
-        with_lessons: list[Child] = []
-        for child in children:
+        children_raw = as_list(await self.client.rpc("parents/getChildren", school))
+        timetables: dict[str, Any] = {}
+        for raw in children_raw:
+            child = Child.parse(raw)
+            if child is None:
+                continue
             timetable = await self.client.rpc(
                 "parents/getChildTimetable", {**school, "childId": child.id}
             )
             if _LOGGER.isEnabledFor(logging.DEBUG):
                 _LOGGER.debug("getChildTimetable structure: %s", structure(timetable))
-            with_lessons.append(
-                Child(
-                    child.id,
-                    child.name,
-                    child.class_name,
-                    child.ogs,
-                    parse_timetable(timetable),
-                )
-            )
+            timetables[child.id] = timetable
         events_raw = as_dict(await self.client.rpc("calendar/getUserEvents", school))
-        events = [
-            e
-            for raw in as_list(events_raw.get("events"))
-            if (e := CalendarItem.parse_event(raw))
-        ]
         holidays_raw = as_dict(
             await self.client.rpc("holidays/listPublicBySchool", school)
         )
-        holidays = [
-            h
-            for raw in as_list(holidays_raw.get("holidays"))
-            if (h := Holiday.parse(raw))
-        ]
         free_days = await self._fetch_free_days()
         settings = as_dict(await self.client.rpc("calendarFeeds/getSettings", school))
         timezone = settings.get("timezone")
-        return DailyData(
-            children=with_lessons,
-            events=events,
-            holidays=holidays,
-            free_days=free_days,
-            timezone=timezone if isinstance(timezone, str) else None,
-            fetched_at=dt_util.utcnow(),
-        )
+        # Cached so a restart need not repeat these ~8 requests. Only what is
+        # parsed is kept (no ICS URL).
+        cache: dict[str, Any] = {
+            "fetched_at": dt_util.utcnow().isoformat(),
+            "children": children_raw,
+            "timetables": timetables,
+            "events": as_list(events_raw.get("events")),
+            "holidays": as_list(holidays_raw.get("holidays")),
+            "free_days": free_days,
+            "timezone": timezone if isinstance(timezone, str) else None,
+        }
+        self.store.state.daily_cache = cache
+        self.store.schedule_save()
+        return build_daily(cache)
 
-    async def _fetch_free_days(self) -> list[tuple[date, date]]:
+    def restore(self, not_before: datetime) -> DailyData | None:
+        """Cached daily data if fetched after ``not_before``."""
+        cache = self.store.state.daily_cache
+        if not isinstance(cache, dict):
+            return None
+        fetched = dt_util.parse_datetime(str(cache.get("fetched_at") or ""))
+        if fetched is None or fetched < not_before:
+            return None
+        try:
+            return build_daily(cache)
+        except TypeError, ValueError, KeyError, AttributeError:
+            _LOGGER.debug("Daily cache unusable, refetching")
+            return None
+
+    async def _fetch_free_days(self) -> list[Any]:
         """Unverified endpoint: a 4xx on the very first call disables it."""
         state = self.store.state
         if state.free_days_supported is False:
@@ -398,7 +399,7 @@ class DailyCoordinator(DataUpdateCoordinator[DailyData]):
         if state.free_days_supported is None:
             state.free_days_supported = True
             self.store.schedule_save()
-        items = (
+        return (
             result
             if isinstance(result, list)
             else next(
@@ -406,4 +407,28 @@ class DailyCoordinator(DataUpdateCoordinator[DailyData]):
                 [],
             )
         )
-        return date_ranges(items)
+
+
+def build_daily(cache: dict[str, Any]) -> DailyData:
+    """DailyData from (cached) raw responses."""
+    timetables = as_dict(cache.get("timetables"))
+    children = [
+        Child(c.id, c.name, c.class_name, c.ogs, parse_timetable(timetables.get(c.id)))
+        for raw in as_list(cache.get("children"))
+        if (c := Child.parse(raw))
+    ]
+    timezone = cache.get("timezone")
+    return DailyData(
+        children=children,
+        events=[
+            e
+            for raw in as_list(cache.get("events"))
+            if (e := CalendarItem.parse_event(raw))
+        ],
+        holidays=[
+            h for raw in as_list(cache.get("holidays")) if (h := Holiday.parse(raw))
+        ],
+        free_days=date_ranges(as_list(cache.get("free_days"))),
+        timezone=timezone if isinstance(timezone, str) else None,
+        fetched_at=dt_util.parse_datetime(str(cache.get("fetched_at") or "")),
+    )
