@@ -55,6 +55,25 @@ automation:
 Sofortiger Abgleich (`scope: messages` oder `all`). Frühestens 120 s nach dem letzten Abgleich,
 nicht im Pause-Zustand.
 
+### Dashboard-Karte „schoolboost – Kind“
+
+Wird mit der Integration ausgeliefert und automatisch als Lovelace-Ressource registriert.
+Dashboard bearbeiten → Karte hinzufügen → „schoolboost – Kind“ → Kind wählen. Zeigt Klasse/OGS,
+den heutigen Stundenplan (laufende Stunde hervorgehoben, nach Schulschluss bzw. an freien Tagen
+die nächste Stunde), Krankmeldungen des Kindes, die nächsten Termine und die nächsten Ferien.
+Die Karte liest nur vorhandene Entitäten und den Kalender – sie fragt schoolboost nicht selbst ab.
+
+```yaml
+type: custom:schoolboost-child-card
+device: <Geräte-ID des Kindes>   # im Editor auswählbar
+subject_display: name            # name | short | both
+max_events: 3
+days: 14
+hide_sick: false
+hide_events: false
+hide_holidays: false
+```
+
 ## Zeitplan
 
 Abgefragt wird je nach Tagestyp (Schultag / Vorabend eines Schultags / freier Tag) in

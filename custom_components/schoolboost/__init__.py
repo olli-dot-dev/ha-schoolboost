@@ -16,6 +16,7 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN, SCOPE_ALL, SCOPE_MESSAGES, SERVICE_REFRESH
+from .frontend import async_register_card, async_remove_card_resource
 from .manager import SchoolboostManager
 from .storage import StateStore
 
@@ -40,7 +41,7 @@ REFRESH_SCHEMA = vol.Schema(
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the refresh service."""
+    """Register the refresh service and serve the dashboard card."""
 
     async def _refresh(call: ServiceCall) -> None:
         entry_id = call.data.get("config_entry_id")
@@ -58,6 +59,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             await entry.runtime_data.async_refresh(call.data["scope"])
 
     hass.services.async_register(DOMAIN, SERVICE_REFRESH, _refresh, REFRESH_SCHEMA)
+    await async_register_card(hass)
     return True
 
 
@@ -93,5 +95,11 @@ async def async_unload_entry(
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Delete persisted state."""
+    """Delete persisted state; drop the card resource with the last entry."""
     await StateStore(hass, entry.entry_id).async_remove()
+    if not [
+        e
+        for e in hass.config_entries.async_entries(DOMAIN)
+        if e.entry_id != entry.entry_id
+    ]:
+        await async_remove_card_resource(hass)

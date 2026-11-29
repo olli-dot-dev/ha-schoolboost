@@ -1,9 +1,18 @@
 {
   "domain": "schoolboost",
   "name": "schoolboost (inoffiziell)",
-  "codeowners": ["@olli-dot-dev"],
+  "after_dependencies": [
+    "frontend",
+    "http"
+  ],
+  "codeowners": [
+    "@olli-dot-dev"
+  ],
   "config_flow": true,
-  "dependencies": ["repairs"],
+  "dependencies": [
+    "lovelace",
+    "repairs"
+  ],
   "documentation": "https://github.com/olli-dot-dev/ha-schoolboost",
   "integration_type": "service",
   "iot_class": "cloud_push",
