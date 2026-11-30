@@ -634,12 +634,20 @@ class ChildSensor(CoordinatorEntity[DailyCoordinator], SensorEntity):
         """Child no longer listed -> unavailable."""
         return any(c.id == self.child_id for c in self.coordinator.data.children)
 
+    def _hidden(self, ctx: ChildContext) -> bool:
+        """Timetable sensors stay empty while the school withholds it."""
+        return not ctx.child.timetable_released and self.desc.key != "class"
+
     @property
     def native_value(self) -> Any:
         """State."""
-        return self.desc.value(self._ctx())
+        ctx = self._ctx()
+        return None if self._hidden(ctx) else self.desc.value(ctx)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Attributes."""
-        return self.desc.attrs(self._ctx())
+        ctx = self._ctx()
+        if self._hidden(ctx):
+            return {"timetable_released": False}
+        return self.desc.attrs(ctx)

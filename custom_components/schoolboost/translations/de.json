@@ -179,7 +179,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: API-Fehler",
-            "description": "schoolboost hat mit HTTP {status} auf {procedure} geantwortet: {message}{zod}. Bei „zodError“ hat sich vermutlich die Datenstruktur der API geändert. Frühestens erneut versuchen: {retry_after}.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+            "description": "schoolboost hat mit HTTP {status} auf {procedure} geantwortet: {message}{zod}. Steht dort „(zodError)“, hat sich vermutlich die Datenstruktur der API geändert.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
           }
         },
         "error": {

@@ -310,6 +310,8 @@ class Child:
     class_name: str | None
     ogs: bool
     lessons: list[Lesson] = field(default_factory=list)
+    # False while the school has not released the timetable to parents.
+    timetable_released: bool = True
 
     @classmethod
     def parse(cls, raw: Any) -> Child | None:

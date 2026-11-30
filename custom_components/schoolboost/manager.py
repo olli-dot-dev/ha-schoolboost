@@ -602,7 +602,7 @@ class SchoolboostManager:
         values = {
             "status": str(http_status or "-"),
             "procedure": procedure or "-",
-            "message": message or code or "-",
+            "message": (message or code or "-").rstrip(". "),
             "retry_after": dt_util.as_local(retry_at).strftime("%d.%m.%Y %H:%M")
             if retry_at
             else "-",

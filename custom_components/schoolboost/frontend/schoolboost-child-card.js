@@ -30,6 +30,8 @@ const STRINGS = {
     no_device: "Bitte im Karten-Editor ein Kind auswählen.",
     not_found: "Kind nicht gefunden – ist die schoolboost-Integration eingerichtet?",
     unavailable: "Daten derzeit nicht verfügbar",
+    timetable: "Stundenplan",
+    not_released: "Von der Schule derzeit nicht für Eltern freigegeben",
     device: "Kind",
     title: "Titel (optional)",
     hide_sick: "Krankmeldungen ausblenden",
@@ -57,6 +59,8 @@ const STRINGS = {
     no_device: "Please pick a child in the card editor.",
     not_found: "Child not found – is the schoolboost integration set up?",
     unavailable: "Data currently unavailable",
+    timetable: "Timetable",
+    not_released: "Not released to parents by the school at the moment",
     device: "Child",
     title: "Title (optional)",
     hide_sick: "Hide sick leaves",
@@ -396,6 +400,11 @@ class SchoolboostChildCard extends HTMLElement {
 
   _today(model, t) {
     const today = this._state(model.child.lessons_today);
+    if (today?.attributes?.timetable_released === false) {
+      return `<div class="label"><span>${esc(t.timetable)}</span></div>
+        <div class="line"><ha-icon icon="mdi:eye-off-outline"></ha-icon>
+        <span class="text muted">${esc(t.not_released)}</span></div>`;
+    }
     if (!usable(today)) return `<div class="muted">${esc(t.unavailable)}</div>`;
     const lessons = Array.isArray(today.attributes.lessons) ? today.attributes.lessons : [];
     const now = new Date();

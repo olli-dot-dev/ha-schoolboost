@@ -179,7 +179,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: API error",
-            "description": "schoolboost answered HTTP {status} on {procedure}: {message}{zod}. A “zodError” usually means the API's data structure changed. Retry no earlier than: {retry_after}.\n\nSubmitting makes a single test request. If it works the integration resumes, otherwise it stays paused."
+            "description": "schoolboost answered HTTP {status} on {procedure}: {message}{zod}. “(zodError)” usually means the API's data structure changed.\n\nSubmitting makes a single test request. If it works the integration resumes, otherwise it stays paused."
           }
         },
         "error": {

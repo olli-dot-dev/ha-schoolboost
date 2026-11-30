@@ -2,7 +2,7 @@
 
 import asyncio
 import re
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -188,7 +188,8 @@ async def test_budget_hour_cap(api: FakeApi) -> None:
 
 def test_budget_day_cap_and_windows() -> None:
     budget = RequestBudget(per_hour=2, per_day=3)
-    now = dt_util.utcnow()
+    # Fixed local morning: the steps below must not cross midnight.
+    now = dt_util.start_of_local_day(date(2026, 12, 2)) + timedelta(hours=8)
     budget.consume(now)
     budget.consume(now)
     with pytest.raises(SchoolboostBudgetExceededError):

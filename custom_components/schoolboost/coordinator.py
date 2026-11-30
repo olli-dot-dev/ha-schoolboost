@@ -326,12 +326,7 @@ class DailyCoordinator(DataUpdateCoordinator[DailyData]):
             child = Child.parse(raw)
             if child is None:
                 continue
-            timetable = await self.client.rpc(
-                "parents/getChildTimetable", {**school, "childId": child.id}
-            )
-            if _LOGGER.isEnabledFor(logging.DEBUG):
-                _LOGGER.debug("getChildTimetable structure: %s", structure(timetable))
-            timetables[child.id] = timetable
+            timetables[child.id] = await self._fetch_timetable(school, child.id)
         events_raw = as_dict(await self.client.rpc("calendar/getUserEvents", school))
         holidays_raw = as_dict(
             await self.client.rpc("holidays/listPublicBySchool", school)
@@ -353,6 +348,26 @@ class DailyCoordinator(DataUpdateCoordinator[DailyData]):
         self.store.state.daily_cache = cache
         self.store.schedule_save()
         return build_daily(cache)
+
+    async def _fetch_timetable(self, school: dict[str, str], child_id: str) -> Any:
+        """Timetable, or None if the school has not released it to parents.
+
+        Second deliberate exception to "every HTTP error pauses" (approved
+        2026-11-30): a 403 here is a school setting, not a failure. Asked
+        again with every daily sync, so a later release is picked up.
+        """
+        try:
+            timetable = await self.client.rpc(
+                "parents/getChildTimetable", {**school, "childId": child_id}
+            )
+        except SchoolboostHttpError as err:
+            if err.status != 403:  # noqa: PLR2004
+                raise
+            _LOGGER.info("Timetable not released to parents (HTTP 403, %s)", err.code)
+            return None
+        if _LOGGER.isEnabledFor(logging.DEBUG):
+            _LOGGER.debug("getChildTimetable structure: %s", structure(timetable))
+        return timetable
 
     def restore(self, not_before: datetime) -> DailyData | None:
         """Cached daily data if fetched after ``not_before``."""
@@ -413,7 +428,14 @@ def build_daily(cache: dict[str, Any]) -> DailyData:
     """DailyData from (cached) raw responses."""
     timetables = as_dict(cache.get("timetables"))
     children = [
-        Child(c.id, c.name, c.class_name, c.ogs, parse_timetable(timetables.get(c.id)))
+        Child(
+            c.id,
+            c.name,
+            c.class_name,
+            c.ogs,
+            parse_timetable(timetables.get(c.id)),
+            timetable_released=timetables.get(c.id) is not None,
+        )
         for raw in as_list(cache.get("children"))
         if (c := Child.parse(raw))
     ]
