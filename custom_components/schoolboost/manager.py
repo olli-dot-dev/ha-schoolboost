@@ -119,6 +119,9 @@ class SchoolboostManager:
         self.school_id: str = entry.data[CONF_SCHOOL_ID]
         self._rng = rng or random.Random()  # noqa: S311 - jitter only
         self.budget = RequestBudget()
+        # Before the platforms are set up: the counter sensors must never
+        # show 0 for a moment (would start a new statistics cycle).
+        self.budget.load(store.state.budget)
         self.client = SchoolboostClient(
             session, budget=self.budget, on_request=self._on_request
         )
@@ -176,7 +179,6 @@ class SchoolboostManager:
     async def async_start(self) -> None:
         """Restore state and start syncing in the background."""
         state = self.store.state
-        self.budget.load(state.budget)
         if CONF_COOKIES in self.entry.data:
             # Hand-off from the config/reauth flow: fresh session cookies.
             state.cookies = dict(self.entry.data[CONF_COOKIES])

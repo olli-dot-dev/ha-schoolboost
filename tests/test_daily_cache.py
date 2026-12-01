@@ -65,3 +65,24 @@ async def test_broken_cache_refetches(
     await loaded.store.async_save()
     await _restart(hass, entry, api)
     assert api.count("parents/getChildren") == 1
+
+
+async def test_request_counter_survives_restart_without_dip(
+    hass: HomeAssistant, loaded: Any, api: FakeApi, entry: MockConfigEntry
+) -> None:
+    before = loaded.budget.requests_today()
+    assert before > 0
+    seen: list[str] = []
+
+    def _record(event: Any) -> None:
+        if (
+            event.data["entity_id"].endswith("requests_today")
+            and event.data["new_state"]
+        ):
+            seen.append(event.data["new_state"].state)
+
+    hass.bus.async_listen("state_changed", _record)
+    await _restart(hass, entry, api)
+    await hass.async_block_till_done()
+    assert seen
+    assert all(int(s) >= before for s in seen if s.isdigit())
