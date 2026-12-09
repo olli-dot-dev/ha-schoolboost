@@ -25,5 +25,3 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # The brands PR follows before the first public release.
-          ignore: brands
