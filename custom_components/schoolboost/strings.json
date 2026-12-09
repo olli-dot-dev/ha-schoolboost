@@ -71,7 +71,11 @@
         "step": {
           "confirm": {
             "title": "schoolboost: API version changed",
-            "description": "schoolboost changed its API version from {old} to {new}. The integration ({title}) is paused until an update is installed.\n\nSubmitting makes a single test request. If it works the integration resumes, otherwise it stays paused."
+            "description": "schoolboost changed its API version from {old} to {new}. The integration ({title}) is paused.\n\nPressing OK checks version {new} with one read-only test sync (about 12 requests): are all fields the integration uses unchanged? Nothing is applied yet."
+          },
+          "adopt": {
+            "title": "schoolboost: adopt API version {new}?",
+            "description": "Version {new} checked: {checked} used fields in {procedures} requests are unchanged.\n\nNot checkable right now (no data): {unchecked}\n\nNew fields the integration does not use: {new_fields}\n\nPressing OK uses version {new} from now on and resumes the integration."
           }
         },
         "error": {
@@ -79,7 +83,8 @@
           "too_early": "Too early – retry no earlier than {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "The integration is not loaded."
+          "entry_not_loaded": "The integration is not loaded.",
+          "probe_failed": "Version {new} differs from what the integration expects – it stays paused until an update is installed: {problems}"
         }
       }
     },
@@ -89,7 +94,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: realtime protocol changed",
-            "description": "schoolboost changed its WebSocket protocol (was version {old}). The integration ({title}) is paused until an update is installed.\n\nSubmitting makes a single test request. If it works the integration resumes, otherwise it stays paused."
+            "description": "schoolboost changed its WebSocket protocol (was version {old}). The integration ({title}) is paused until an update is installed.\n\nPressing OK makes a single test request. If it works the integration resumes, otherwise it stays paused."
           }
         },
         "error": {
@@ -107,7 +112,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: sign-in failed",
-            "description": "Signing in to schoolboost failed ({title}, {procedure}, HTTP {status}). The integration is paused. To protect the account, automatic sign-ins happen at most every 6 hours.\n\nSubmitting starts re-authentication (enter your password)."
+            "description": "Signing in to schoolboost failed ({title}, {procedure}, HTTP {status}). The integration is paused. To protect the account, automatic sign-ins happen at most every 6 hours.\n\nPressing OK starts re-authentication (enter your password)."
           }
         },
         "error": {
@@ -125,7 +130,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: rate limited",
-            "description": "schoolboost is rate limiting requests ({title}). Check the intervals. Retry no earlier than: {retry_after}.\n\nSubmitting makes a single test request. If it works the integration resumes, otherwise it stays paused."
+            "description": "schoolboost is rate limiting requests ({title}). Check the intervals. Retry no earlier than: {retry_after}.\n\nPressing OK makes a single test request. If it works the integration resumes, otherwise it stays paused."
           }
         },
         "error": {
@@ -143,7 +148,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: session ended",
-            "description": "The schoolboost session of {title} was ended, possibly by a sign-in on another device. There is no automatic sign-in so the integration and the phone app do not keep signing each other out.\n\nSubmitting starts re-authentication (enter your password)."
+            "description": "The schoolboost session of {title} was ended, possibly by a sign-in on another device. There is no automatic sign-in so the integration and the phone app do not keep signing each other out.\n\nPressing OK starts re-authentication (enter your password)."
           }
         },
         "error": {
@@ -161,7 +166,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: request budget reached",
-            "description": "The integration ({title}) reached its request budget and paused to protect the account. Retry no earlier than: {retry_after}.\n\nSubmitting makes a single test request. If it works the integration resumes, otherwise it stays paused."
+            "description": "The integration ({title}) reached its request budget and paused to protect the account. Retry no earlier than: {retry_after}.\n\nPressing OK makes a single test request. If it works the integration resumes, otherwise it stays paused."
           }
         },
         "error": {
@@ -179,7 +184,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: API error",
-            "description": "schoolboost answered HTTP {status} on {procedure}: {message}{zod}. “(zodError)” usually means the API's data structure changed.\n\nSubmitting makes a single test request. If it works the integration resumes, otherwise it stays paused."
+            "description": "schoolboost answered HTTP {status} on {procedure}: {message}{zod}. “(zodError)” usually means the API's data structure changed.\n\nPressing OK makes a single test request. If it works the integration resumes, otherwise it stays paused."
           }
         },
         "error": {
@@ -197,7 +202,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: unreachable",
-            "description": "schoolboost was unreachable three times in a row ({title}, {message}). The integration is paused.\n\nSubmitting makes a single test request. If it works the integration resumes, otherwise it stays paused."
+            "description": "schoolboost was unreachable three times in a row ({title}, {message}). The integration is paused.\n\nPressing OK makes a single test request. If it works the integration resumes, otherwise it stays paused."
           }
         },
         "error": {
@@ -215,7 +220,25 @@
         "step": {
           "confirm": {
             "title": "schoolboost: realtime error",
-            "description": "The realtime connection reported an error ({title}, {message}). The integration is paused.\n\nSubmitting makes a single test request. If it works the integration resumes, otherwise it stays paused."
+            "description": "The realtime connection reported an error ({title}, {message}). The integration is paused.\n\nPressing OK makes a single test request. If it works the integration resumes, otherwise it stays paused."
+          }
+        },
+        "error": {
+          "still_failing": "Still failing, the integration stays paused.",
+          "too_early": "Too early – retry no earlier than {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "The integration is not loaded."
+        }
+      }
+    },
+    "api_data_changed": {
+      "title": "schoolboost: API data changed",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: API data changed",
+            "description": "schoolboost answered {procedure} with data the integration ({title}) cannot read reliably: {fields}. The integration is paused until an update is installed.\n\nPressing OK tries again; if the data still differs it pauses again."
           }
         },
         "error": {

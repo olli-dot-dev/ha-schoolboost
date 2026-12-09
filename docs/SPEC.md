@@ -42,6 +42,12 @@ Cookie: <better-auth Session-Cookie>
 
 Die RPC-Protokollversion (`15`) als Konstante `RPC_PROTOCOL_VERSION` in `const.py`. **Nicht** automatisch auf die vom Server gemeldete Version hochsetzen; stattdessen Repair (Abschnitt 6), denn eine neue Version kann geänderte Datenstrukturen bedeuten.
 
+> **Ergänzt 2026-12-09 (nach dem Wechsel 15 → 16):** Feldvertrag + Prüflauf statt reinem Update-Warten.
+> - `contract.py` listet je Prozedur jedes Antwortfeld, das ein Parser liest (Pfad + Art). Die Tabelle wird nicht von Hand gepflegt: `tests/test_contract.py` lässt alle Parser mit Zugriffsprotokoll über die Fixtures laufen und schlägt fehl, wenn Code und Tabelle auseinanderlaufen.
+> - Jede Antwort wird lokal gegen den Vertrag geprüft (Feld vorhanden, Art, einige Plausibilitäten wie `dayOfWeek` 0–7, Uhrzeit-/Datumsformat). Verstoß ⇒ Pause + Repair `api_data_changed` mit den Feldnamen. Neue, ungenutzte Felder ⇒ nur Log-Zeile (INFO) + Diagnose, keine Pause.
+> - Repair `rpc_protocol_outdated`: „Absenden“ startet einen **Prüflauf** mit der neuen Version (ein lesender Durchgang über alle genutzten Prozeduren, ~12 Anfragen, nichts wird übernommen). Besteht er, zeigt der Dialog das Ergebnis und übernimmt die Version erst nach erneuter Bestätigung (gespeichert im Store; eine neuere eingebaute Version hat Vorrang). Sonst bleibt die Integration pausiert und der Dialog nennt die Abweichungen.
+> - Weiterhin nie automatisch: der Prüflauf startet nur auf Klick, die Übernahme nur nach bestandenem Prüflauf und zweitem Klick.
+
 ### 1.2 Authentifizierung (better-auth)
 
 - Login: `POST https://schule.schoolboost.de/api/auth/sign-in/email` mit `{"email": "...", "password": "..."}` und Header `Origin: https://schule.schoolboost.de`. Session-Cookie aus der Antwort im aiohttp-CookieJar halten.
@@ -209,15 +215,17 @@ Alle anderen ignorieren (Debug-Log nur mit Typ, nie mit Inhalt).
 
 | issue_id | Auslöser | Text (sinngemäß) | Fix-Flow |
 |---|---|---|---|
-| `rpc_protocol_outdated` | HTTP 412 mit `upgradeRequired` | „schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ist pausiert, bis ein Update installiert ist.“ | Bestätigen = erneut versuchen (bleibt pausiert, falls Fehler weiter besteht) |
+| `rpc_protocol_outdated` | HTTP 412 mit `upgradeRequired` | „schoolboost hat die API-Version von {old} auf {new} geändert.“ | Bestätigen = Prüflauf mit {new} (siehe 1.1, Ergänzung 2026-12-09); bestanden → zweite Bestätigung übernimmt, sonst bleibt pausiert |
 | `ws_protocol_outdated` | WS Close 4004 | analog | analog |
 | `auth_failed` | HTTP 401, 403 mit `sessionMissing`, Login fehlgeschlagen | „Anmeldung bei schoolboost fehlgeschlagen.“ | Startet den **Reauth-Flow** (`entry.async_start_reauth`) |
 | `rate_limited` | HTTP 429, WS `RATE_LIMIT_EXCEEDED` | „schoolboost begrenzt die Anfragen. Intervalle prüfen.“ | Erneut versuchen |
 | `session_revoked` | WS `SESSION_EVICTED` / `SESSION_REVOKED` | siehe 6a | Startet Reauth-Flow |
 | `request_budget_exceeded` | Request-Deckel aus 6a erreicht | „Die Integration hat ihr Anfragebudget erreicht und pausiert zum Schutz des Accounts.“ | Erneut versuchen (frühestens nach Ablauf des Stunden-Fensters) |
+| `api_data_changed` | Antwort verletzt den Feldvertrag (`contract.py`) | „schoolboost hat auf {procedure} mit Daten geantwortet, die die Integration nicht sicher lesen kann: {fields}“ | Erneut versuchen |
 | `api_error` | alle übrigen ≥ 400 (inkl. 400 Validierungsfehler, 403, 404, 5xx) | „schoolboost hat mit HTTP {status} auf {procedure} geantwortet: {message}“ | Erneut versuchen |
 
 - 400 mit `zodError` ⇒ deutet auf geänderte API-Struktur hin; im Repair-Text erwähnen.
+- **Ausnahme (2026-11-30):** HTTP 403 auf `parents/getChildTimetable` pausiert nicht – der Stundenplan gilt als von der Schule nicht freigegeben (Sensoren leer, Hinweis auf der Karte, täglich erneut gefragt). Jeder andere Fehler, auch ein 500 auf derselben Prozedur, pausiert weiter.
 - Fix-Flow „Erneut versuchen“: ein einzelner Testaufruf (`auth/get-session` + `chat/getTotalUnreadMessages`). Erfolgreich → Issue löschen, Pause aufheben, Coordinators + WS neu starten. Fehlgeschlagen → Issue mit aktuellem Grund aktualisieren, bleibt pausiert.
 - Zusätzlich lösen ein **Neuladen** der Integration oder ein erfolgreicher Reauth die Pause auf.
 - Nur **ein** aktives Issue zur Zeit (das neueste ersetzt ältere).
@@ -229,7 +237,7 @@ Das ist kein „API meldet ein Problem“, sondern Netzwerk. Verhalten: Backoff 
 ### 6.4 Was nie passieren darf
 
 - Automatische Wiederholung nach HTTP-Fehler.
-- Automatisches Hochsetzen der Protokollversion.
+- Automatisches Hochsetzen der Protokollversion (nur nach Prüflauf + Bestätigung im Repair, siehe 1.1).
 - Neuer Login-Versuch in Schleife (better-auth hat Rate-Limits; nach einem fehlgeschlagenen Login sofort Pause).
 
 ---

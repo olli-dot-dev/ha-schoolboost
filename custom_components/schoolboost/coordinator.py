@@ -383,20 +383,23 @@ class DailyCoordinator(DataUpdateCoordinator[DailyData]):
             _LOGGER.debug("Daily cache unusable, refetching")
             return None
 
+    def free_days_payload(self) -> dict[str, str]:
+        """From today one year ahead (the endpoint needs from/to)."""
+        today = dt_util.now().date()
+        return {
+            "schoolId": self.school_id,
+            "from": today.isoformat(),
+            "to": (today + timedelta(days=FREE_DAYS_HORIZON_DAYS)).isoformat(),
+        }
+
     async def _fetch_free_days(self) -> list[Any]:
         """Unverified endpoint: a 4xx on the very first call disables it."""
         state = self.store.state
         if state.free_days_supported is False:
             return []
         try:
-            today = dt_util.now().date()
             result = await self.client.rpc(
-                "holidays/listSchoolFreeDays",
-                {
-                    "schoolId": self.school_id,
-                    "from": today.isoformat(),
-                    "to": (today + timedelta(days=FREE_DAYS_HORIZON_DAYS)).isoformat(),
-                },
+                "holidays/listSchoolFreeDays", self.free_days_payload()
             )
         except SchoolboostHttpError as err:
             if state.free_days_supported is None and 400 <= err.status < 500:  # noqa: PLR2004
@@ -414,14 +417,10 @@ class DailyCoordinator(DataUpdateCoordinator[DailyData]):
         if state.free_days_supported is None:
             state.free_days_supported = True
             self.store.schedule_save()
-        return (
-            result
-            if isinstance(result, list)
-            else next(
-                (as_list(v) for v in as_dict(result).values() if isinstance(v, list)),
-                [],
-            )
-        )
+        if isinstance(result, list):
+            return result
+        # Live (2026-12-09): {"schoolFreeDays": [...]}.
+        return as_list(as_dict(result).get("schoolFreeDays"))
 
 
 def build_daily(cache: dict[str, Any]) -> DailyData:

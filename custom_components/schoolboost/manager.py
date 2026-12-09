@@ -27,11 +27,13 @@ from .api import (
     SchoolboostBudgetExceededError,
     SchoolboostClient,
     SchoolboostConnectionError,
+    SchoolboostContractError,
     SchoolboostError,
     SchoolboostHttpError,
     SchoolboostTwoFactorRequiredError,
 )
 from .const import (
+    API_CHANGES_KEEP,
     CONF_COOKIES,
     CONF_SCHOOL_ID,
     DAILY_JITTER,
@@ -45,6 +47,7 @@ from .const import (
     ISSUE_API_ERROR,
     ISSUE_AUTH_FAILED,
     ISSUE_BUDGET,
+    ISSUE_DATA_CHANGED,
     ISSUE_RATE_LIMITED,
     ISSUE_RPC_PROTOCOL,
     ISSUE_SESSION_REVOKED,
@@ -58,14 +61,16 @@ from .const import (
     OPT_DAILY_TIME,
     OPT_MAX_TEXT_LENGTH,
     OPT_WS_ENABLED,
-    RPC_PROTOCOL_VERSION,
+    PROBE_REUSE,
     SCOPE_ALL,
     SICK_LEAVE_HOURS,
     SICK_LEAVE_POLL,
     WS_DEBOUNCE_SECONDS,
     WS_PROTOCOL_VERSION,
 )
+from .contract import Report, shape_paths
 from .coordinator import DailyCoordinator, DailyData, MessagesCoordinator, NewItems
+from .probe import ProbeResult, async_probe, effective_rpc_version
 from .scheduler import Scheduler, SchoolCalendar
 from .storage import PauseInfo, StateStore
 from .websocket import RealtimeFatalError, SchoolboostRealtime
@@ -80,6 +85,7 @@ ALL_ISSUES = (
     ISSUE_SESSION_REVOKED,
     ISSUE_BUDGET,
     ISSUE_API_ERROR,
+    ISSUE_DATA_CHANGED,
     ISSUE_UNREACHABLE,
     ISSUE_WS_ERROR,
 )
@@ -123,8 +129,15 @@ class SchoolboostManager:
         # show 0 for a moment (would start a new statistics cycle).
         self.budget.load(store.state.budget)
         self.client = SchoolboostClient(
-            session, budget=self.budget, on_request=self._on_request
+            session,
+            budget=self.budget,
+            on_request=self._on_request,
+            on_response=self._on_response,
         )
+        self.client.protocol_version = effective_rpc_version(store.state.rpc_version)
+        # Set while a version probe runs; collects the contract reports.
+        self.probe_sink: ProbeResult | None = None
+        self.last_probe: ProbeResult | None = None
         self.messages = MessagesCoordinator(
             hass, entry, self.client, store, self.school_id
         )
@@ -349,6 +362,34 @@ class SchoolboostManager:
         self.store.schedule_save()
         self._notify()
 
+    @callback
+    def _on_response(self, procedure: str, body: Any, report: Report) -> None:
+        """Remember new (unused) fields; feed a running probe."""
+        state = self.store.state
+        paths = shape_paths(body)
+        known = set(state.api_paths.get(procedure, []))
+        added = sorted(paths - known)
+        probe = self.probe_sink
+        if added:
+            if known:
+                # Not used by us -> no pause, only a note (names only).
+                _LOGGER.info("API %s has new fields: %s", procedure, added[:20])
+                state.api_changes = [
+                    *state.api_changes,
+                    {
+                        "at": dt_util.utcnow().isoformat(),
+                        "version": self.client.protocol_version,
+                        "procedure": procedure,
+                        "added": added[:50],
+                    },
+                ][-API_CHANGES_KEEP:]
+                if probe is not None:
+                    probe.new_paths.setdefault(procedure, []).extend(added)
+            state.api_paths[procedure] = sorted(known | paths)
+            self.store.schedule_save()
+        if probe is not None:
+            probe.reports.append(report)
+
     def _fire_events(self, new: NewItems) -> None:
         entry_id = self.entry.entry_id
         for chat, msg in new.messages:
@@ -559,6 +600,15 @@ class SchoolboostManager:
             await self.async_pause(
                 ISSUE_AUTH_FAILED, procedure="auth/sign-in", message=str(err)
             )
+        elif isinstance(err, SchoolboostContractError):
+            await self.async_pause(
+                ISSUE_DATA_CHANGED,
+                procedure=err.report.procedure,
+                code="contract",
+                placeholders={
+                    "fields": ", ".join(err.report.problems())[:300],
+                },
+            )
         elif isinstance(err, SchoolboostHttpError):
             retry_at = (
                 dt_util.utcnow() + timedelta(seconds=err.retry_after)
@@ -581,7 +631,7 @@ class SchoolboostManager:
                 message=err.message,
                 retry_at=retry_at,
                 placeholders={
-                    "old": RPC_PROTOCOL_VERSION,
+                    "old": self.client.protocol_version,
                     "new": err.server_version or "?",
                     "zod": " (zodError)" if err.zod_error else "",
                 },
@@ -608,9 +658,10 @@ class SchoolboostManager:
             "retry_after": dt_util.as_local(retry_at).strftime("%d.%m.%Y %H:%M")
             if retry_at
             else "-",
-            "old": RPC_PROTOCOL_VERSION,
+            "old": self.client.protocol_version,
             "new": "?",
             "zod": "",
+            "fields": "-",
             **(placeholders or {}),
         }
         pause = PauseInfo(
@@ -725,6 +776,50 @@ class SchoolboostManager:
         self._spawn(daily=self.daily.data.fetched_at is None)
         self._schedule_daily()
         return True
+
+    async def async_probe_version(self, version: str) -> ProbeResult:
+        """Repair: check a new API version without applying anything."""
+        result = await async_probe(self, version)
+        self.last_probe = result
+        self.store.state.passed_probe = (
+            {
+                "version": version,
+                "at": dt_util.utcnow().isoformat(),
+                "placeholders": result.placeholders(),
+            }
+            if result.ok
+            else None
+        )
+        await self.store.async_save()
+        self._notify()
+        return result
+
+    def recent_passed_probe(self, version: str) -> dict[str, str] | None:
+        """Placeholders of a passed probe of ``version`` within the last hour.
+
+        Lets the repair dialog be reopened (or survive a restart) without
+        spending another ~12 requests.
+        """
+        probe = self.store.state.passed_probe
+        if not probe or probe.get("version") != version:
+            return None
+        at = dt_util.parse_datetime(str(probe.get("at") or ""))
+        if at is None or dt_util.utcnow() - at > PROBE_REUSE:
+            return None
+        return dict(probe.get("placeholders") or {})
+
+    async def async_adopt_version(self, version: str) -> None:
+        """Repair: use a probed version from now on and resume."""
+        self.store.state.rpc_version = version
+        self.store.state.passed_probe = None
+        self.client.protocol_version = version
+        await self.store.async_save()
+        _LOGGER.info("Using API version %s from now on", version)
+        self.session_checked = True
+        await self._async_clear_pause(fire=True)
+        # Fresh daily data in the new version (the cache is from the old one).
+        self._spawn(daily=True)
+        self._schedule_daily()
 
     # --- misc ------------------------------------------------------------
 

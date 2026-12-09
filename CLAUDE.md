@@ -12,6 +12,8 @@ HTTP-Fehler pausiert, Login max. 1×/6 h, Request-Deckel).
 - `scheduler.py` – Tagestypen, Zeitfenster-Parser, `plan()` mit Jitter und 120-s-Untergrenze.
 - `websocket.py` – Stealth-WS, `_send()`-Allowlist `{AUTH_REQUEST, PONG}`.
 - `frontend.py` + `frontend/schoolboost-child-card.js` – Kind-Karte (nur lesend), Static-Path + Lovelace-Ressource; Schalter heißen `hide_*` (Editor zeigt fehlende Keys als „aus“).
+- `contract.py` – Feldvertrag (welche Antwortfelder Parser lesen) + `check()`; Tabelle wird von `tests/test_contract.py` erzeugt/geprüft (Tracking-Proxies über die Fixtures) – nach Parser-Änderungen den Test laufen lassen und die ausgegebene Tabelle einfügen. Verstoß zur Laufzeit ⇒ Pause `api_data_changed`.
+- `probe.py` – Prüflauf einer neuen API-Version aus dem Repair `rpc_protocol_outdated` (nichts wird übernommen); `effective_rpc_version()` (übernommene Version im Store, neuere eingebaute gewinnt).
 - `storage.py` – persistenter Zustand (Cookies, Pause, Marker, Budget, letzter Login, Tagesdaten-Cache ohne ICS-URL; Start nutzt ihn, wenn er nach dem letzten Tages-Slot geholt wurde).
 - Nie `ConfigEntryNotReady` werfen (HA-Retries = Hämmern) – stattdessen pausieren.
 - Reload hebt Pause auf (`CoreState.running`), Neustart nicht.

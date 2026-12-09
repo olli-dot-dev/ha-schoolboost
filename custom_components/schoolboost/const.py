@@ -14,7 +14,8 @@ WS_URL: Final = "wss://ws.schoolboost.de/ws"
 USER_AGENT: Final = f"ha-schoolboost/{VERSION} (Home Assistant)"
 
 # oRPC protocol version sent as `x-schoolboost-rpc-version`. Never bump this
-# automatically: a new server version may mean changed data structures.
+# automatically: a new server version may mean changed data structures. A
+# newer one is only used after the user ran the repair probe and it passed.
 RPC_PROTOCOL_VERSION: Final = "15"
 RPC_VERSION_HEADER: Final = "x-schoolboost-rpc-version"
 # Verified to yield AUTH_SUCCESS; the web client's own value is still open.
@@ -108,6 +109,9 @@ ISSUE_BUDGET: Final = "request_budget_exceeded"
 ISSUE_API_ERROR: Final = "api_error"
 ISSUE_UNREACHABLE: Final = "api_unreachable"
 ISSUE_WS_ERROR: Final = "websocket_error"
+ISSUE_DATA_CHANGED: Final = "api_data_changed"
+API_CHANGES_KEEP: Final = 20
+PROBE_REUSE: Final = timedelta(hours=1)
 REAUTH_ISSUES: Final = frozenset({ISSUE_AUTH_FAILED, ISSUE_SESSION_REVOKED})
 
 SERVICE_REFRESH: Final = "refresh"

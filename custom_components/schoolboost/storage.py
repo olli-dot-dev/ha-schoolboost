@@ -44,6 +44,13 @@ class State:
     free_days_supported: bool | None = None
     # Raw daily responses (children, timetables, events, holidays, free days).
     daily_cache: dict[str, Any] | None = None
+    # oRPC version adopted after a passed probe (overrides an older constant).
+    rpc_version: str | None = None
+    # Field paths seen per procedure (names only) and when new ones appeared.
+    api_paths: dict[str, list[str]] = field(default_factory=dict)
+    api_changes: list[dict[str, Any]] = field(default_factory=list)
+    # Last passed version probe: {"version", "at", "placeholders"}.
+    passed_probe: dict[str, Any] | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> State:
@@ -63,6 +70,12 @@ class State:
             free_days_supported=data.get("free_days_supported"),
             daily_cache=data.get("daily_cache")
             if isinstance(data.get("daily_cache"), dict)
+            else None,
+            rpc_version=data.get("rpc_version"),
+            api_paths=dict(data.get("api_paths") or {}),
+            api_changes=list(data.get("api_changes") or []),
+            passed_probe=data.get("passed_probe")
+            if isinstance(data.get("passed_probe"), dict)
             else None,
         )
 

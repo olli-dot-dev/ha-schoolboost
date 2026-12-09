@@ -25,6 +25,7 @@ from .const import (
     RPC_VERSION_HEADER,
     USER_AGENT,
 )
+from .contract import Report, check
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -108,6 +109,15 @@ def _zod_issue_fields(zod: Any) -> list[str]:
         }
         return sorted(paths)[:10]
     return []
+
+
+class SchoolboostContractError(SchoolboostError):
+    """A response lacks or changed a field the integration reads."""
+
+    def __init__(self, report: Report) -> None:
+        """Keep the report (field names only)."""
+        super().__init__(f"{report.procedure}: {', '.join(report.problems())}")
+        self.report = report
 
 
 class SchoolboostHttpError(SchoolboostError):
@@ -272,9 +282,17 @@ class SchoolboostClient:
         budget: RequestBudget | None = None,
         on_request: Callable[[], None] | None = None,
         spacing: float | None = None,
+        on_response: Callable[[str, Any, Report], None] | None = None,
     ) -> None:
-        """Wrap a session that owns its own cookie jar."""
+        """Wrap a session that owns its own cookie jar.
+
+        With ``on_response`` every RPC result is checked against the
+        contract; a violation raises unless ``strict`` is off (probe).
+        """
         self._session = session
+        self._on_response = on_response
+        self.strict = True
+        self.protocol_version = RPC_PROTOCOL_VERSION
         self._budget = budget
         self._on_request = on_request
         self._spacing = MIN_REQUEST_SPACING if spacing is None else spacing
@@ -316,7 +334,7 @@ class SchoolboostClient:
                 "Accept": "application/json",
             }
             if path.startswith(PATH_RPC):
-                headers[RPC_VERSION_HEADER] = RPC_PROTOCOL_VERSION
+                headers[RPC_VERSION_HEADER] = self.protocol_version
             try:
                 async with self._session.request(
                     method,
@@ -354,9 +372,17 @@ class SchoolboostClient:
             raise ValueError(f"procedure {procedure!r} is not allowlisted")
         body = {"json": payload} if payload is not None else {}
         resp = await self._request("POST", PATH_RPC + procedure, procedure, body)
-        if isinstance(resp.body, dict) and "json" in resp.body:
-            return resp.body["json"]
-        return resp.body
+        result = (
+            resp.body["json"]
+            if isinstance(resp.body, dict) and "json" in resp.body
+            else resp.body
+        )
+        if self._on_response is not None:
+            report = check(procedure, result)
+            self._on_response(procedure, result, report)
+            if self.strict and not report.ok:
+                raise SchoolboostContractError(report)
+        return result
 
     async def get_session(self) -> dict[str, Any] | None:
         """The current better-auth session, or None if not signed in."""

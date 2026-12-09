@@ -13,7 +13,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from .const import REAUTH_ISSUES
+from .const import ISSUE_RPC_PROTOCOL, REAUTH_ISSUES
 
 
 class SchoolboostRepairFlow(RepairsFlow):
@@ -23,6 +23,7 @@ class SchoolboostRepairFlow(RepairsFlow):
         """Bind to the entry."""
         self._entry_id = entry_id
         self._kind = kind
+        self._adopt: tuple[str, dict[str, str]] | None = None
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -46,6 +47,24 @@ class SchoolboostRepairFlow(RepairsFlow):
                 entry.async_start_reauth(self.hass)
                 return self.async_create_entry(data={})
             blocked = manager.retry_blocked_until()
+            new = placeholders.get("new", "?")
+            if blocked is None and self._kind == ISSUE_RPC_PROTOCOL and new.isdigit():
+                # Probe the new version instead of a doomed test request
+                # (or reuse a probe that passed within the last hour).
+                passed = manager.recent_passed_probe(new)
+                if passed is None:
+                    probe = await manager.async_probe_version(new)
+                    if not probe.ok:
+                        return self.async_abort(
+                            reason="probe_failed",
+                            description_placeholders={
+                                **placeholders,
+                                **probe.placeholders(),
+                            },
+                        )
+                    passed = probe.placeholders()
+                self._adopt = (new, passed)
+                return await self.async_step_adopt()
             if blocked is not None:
                 errors["base"] = "too_early"
                 placeholders["retry_after"] = dt_util.as_local(blocked).strftime(
@@ -62,6 +81,27 @@ class SchoolboostRepairFlow(RepairsFlow):
             data_schema=vol.Schema({}),
             errors=errors,
             description_placeholders=placeholders,
+        )
+
+    async def async_step_adopt(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """Probe passed: show what was checked, adopt on submit."""
+        entry = self.hass.config_entries.async_get_entry(self._entry_id)
+        if (
+            entry is None
+            or entry.state is not ConfigEntryState.LOADED
+            or self._adopt is None
+        ):
+            return self.async_abort(reason="entry_not_loaded")
+        version, found = self._adopt
+        if user_input is not None:
+            await entry.runtime_data.async_adopt_version(version)
+            return self.async_create_entry(data={})
+        return self.async_show_form(
+            step_id="adopt",
+            data_schema=vol.Schema({}),
+            description_placeholders={"title": entry.title, **found, "new": version},
         )
 
 

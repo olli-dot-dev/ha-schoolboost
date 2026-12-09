@@ -68,6 +68,11 @@ async def async_get_config_entry_diagnostics(
         "session_expires_at": manager.session_expires_at.isoformat()
         if manager.session_expires_at
         else None,
+        "rpc_protocol_version": manager.client.protocol_version,
+        "rpc_version_adopted": manager.store.state.rpc_version,
+        # Field names only: new fields the integration does not use.
+        "api_changes": manager.store.state.api_changes[-10:],
+        "last_probe": manager.last_probe.summary() if manager.last_probe else None,
         "requests_today": manager.budget.requests_today(),
         "requests_last_hour": manager.budget.requests_last_hour(),
         "websocket": {

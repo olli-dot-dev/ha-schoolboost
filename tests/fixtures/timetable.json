@@ -21,12 +21,14 @@
         ],
         "teachers": [
           {
-            "shortName": "MUE"
+            "shortName": "MUE",
+            "name": "Frau Müller"
           }
         ],
         "rooms": [
           {
-            "name": "R101"
+            "name": "R101",
+            "shortName": "R101"
           }
         ],
         "customSlot": null
@@ -47,12 +49,14 @@
         ],
         "teachers": [
           {
-            "shortName": "SCH"
+            "shortName": "SCH",
+            "name": "Herr Schmidt"
           }
         ],
         "rooms": [
           {
-            "name": "R102"
+            "name": "R102",
+            "shortName": "R102"
           }
         ],
         "customSlot": null
@@ -74,7 +78,8 @@
         "teachers": [],
         "rooms": [
           {
-            "name": "Halle"
+            "name": "Halle",
+            "shortName": "Halle"
           }
         ],
         "customSlot": null
@@ -95,12 +100,14 @@
         ],
         "teachers": [
           {
-            "shortName": "ENG"
+            "shortName": "ENG",
+            "name": "Frau Beispiel"
           }
         ],
         "rooms": [
           {
-            "name": "R103"
+            "name": "R103",
+            "shortName": "R103"
           }
         ],
         "customSlot": null

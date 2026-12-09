@@ -89,6 +89,11 @@ Der Account ist der echte Eltern-Zugang. Deshalb:
 - **Pause statt Weiterhämmern:** Jede HTTP-Fehlerantwort pausiert die Integration und legt eine
   Reparatur an (*Einstellungen → System → Reparaturen*). Dort „erneut versuchen“ oder neu anmelden.
   Neuladen der Integration hebt die Pause ebenfalls auf; ein HA-Neustart nicht.
+- **API-Änderungen:** Jede Antwort wird gegen die Liste der genutzten Felder geprüft; fehlt
+  ein Feld oder ändert es seine Art, pausiert die Integration mit den Feldnamen in der Reparatur.
+  Neue, ungenutzte Felder stehen nur in Log und Diagnose. Meldet schoolboost eine neue
+  API-Version, prüft „Absenden“ in der Reparatur diese Version mit einem lesenden Testabgleich
+  (~12 Anfragen) und übernimmt sie erst nach einer zweiten Bestätigung.
 - Höchstens 1 automatischer Login-Versuch pro 6 Stunden, nie in Schleife.
 - Alle Anfragen nacheinander, mind. 0,5 s Abstand, harter Deckel 40/Stunde und 400/Tag.
 - Ehrlicher User-Agent, keine Anhänge, keine Telemetrie.

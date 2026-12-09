@@ -71,7 +71,11 @@
         "step": {
           "confirm": {
             "title": "schoolboost: API-Version geändert",
-            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert, bis ein Update installiert ist.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert.\n\nMit „OK“ wird Version {new} mit einem lesenden Testabgleich (etwa 12 Anfragen) geprüft: Sind alle Felder, die die Integration nutzt, unverändert? Übernommen wird dabei noch nichts."
+          },
+          "adopt": {
+            "title": "schoolboost: API-Version {new} übernehmen?",
+            "description": "Version {new} geprüft: {checked} genutzte Felder in {procedures} Abfragen sind unverändert.\n\nDerzeit nicht prüfbar (keine Daten): {unchecked}\n\nNeue Felder, die die Integration nicht nutzt: {new_fields}\n\nMit „OK“ wird ab jetzt Version {new} verwendet und die Integration läuft weiter."
           }
         },
         "error": {
@@ -79,7 +83,8 @@
           "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "Integration ist nicht geladen."
+          "entry_not_loaded": "Integration ist nicht geladen.",
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}"
         }
       }
     },
@@ -89,7 +94,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: Echtzeit-Protokoll geändert",
-            "description": "schoolboost hat das WebSocket-Protokoll (bisher Version {old}) geändert. Die Integration ({title}) ist pausiert, bis ein Update installiert ist.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+            "description": "schoolboost hat das WebSocket-Protokoll (bisher Version {old}) geändert. Die Integration ({title}) ist pausiert, bis ein Update installiert ist.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
           }
         },
         "error": {
@@ -107,7 +112,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: Anmeldung fehlgeschlagen",
-            "description": "Anmeldung bei schoolboost fehlgeschlagen ({title}, {procedure}, HTTP {status}). Die Integration ist pausiert. Automatische Anmeldeversuche finden zum Schutz des Kontos höchstens alle 6 Stunden statt.\n\nMit „Absenden“ startet die erneute Anmeldung (Passwort eingeben)."
+            "description": "Anmeldung bei schoolboost fehlgeschlagen ({title}, {procedure}, HTTP {status}). Die Integration ist pausiert. Automatische Anmeldeversuche finden zum Schutz des Kontos höchstens alle 6 Stunden statt.\n\nMit „OK“ startet die erneute Anmeldung (Passwort eingeben)."
           }
         },
         "error": {
@@ -125,7 +130,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: Anfragen begrenzt",
-            "description": "schoolboost begrenzt die Anfragen ({title}). Intervalle prüfen. Frühestens erneut versuchen: {retry_after}.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+            "description": "schoolboost begrenzt die Anfragen ({title}). Intervalle prüfen. Frühestens erneut versuchen: {retry_after}.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
           }
         },
         "error": {
@@ -143,7 +148,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: Sitzung beendet",
-            "description": "Die schoolboost-Sitzung von {title} wurde beendet. Möglicherweise wurde die Sitzung durch eine Anmeldung auf einem anderen Gerät beendet. Es erfolgt keine automatische Neuanmeldung, damit sich Integration und Handy-App nicht gegenseitig abmelden.\n\nMit „Absenden“ startet die erneute Anmeldung (Passwort eingeben)."
+            "description": "Die schoolboost-Sitzung von {title} wurde beendet. Möglicherweise wurde die Sitzung durch eine Anmeldung auf einem anderen Gerät beendet. Es erfolgt keine automatische Neuanmeldung, damit sich Integration und Handy-App nicht gegenseitig abmelden.\n\nMit „OK“ startet die erneute Anmeldung (Passwort eingeben)."
           }
         },
         "error": {
@@ -161,7 +166,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: Anfragebudget erreicht",
-            "description": "Die Integration ({title}) hat ihr Anfragebudget erreicht und pausiert zum Schutz des Accounts. Erneut versuchen frühestens: {retry_after}.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+            "description": "Die Integration ({title}) hat ihr Anfragebudget erreicht und pausiert zum Schutz des Accounts. Erneut versuchen frühestens: {retry_after}.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
           }
         },
         "error": {
@@ -179,7 +184,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: API-Fehler",
-            "description": "schoolboost hat mit HTTP {status} auf {procedure} geantwortet: {message}{zod}. Steht dort „(zodError)“, hat sich vermutlich die Datenstruktur der API geändert.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+            "description": "schoolboost hat mit HTTP {status} auf {procedure} geantwortet: {message}{zod}. Steht dort „(zodError)“, hat sich vermutlich die Datenstruktur der API geändert.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
           }
         },
         "error": {
@@ -197,7 +202,7 @@
         "step": {
           "confirm": {
             "title": "schoolboost: nicht erreichbar",
-            "description": "schoolboost war dreimal hintereinander nicht erreichbar ({title}, {message}). Die Integration ist pausiert.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+            "description": "schoolboost war dreimal hintereinander nicht erreichbar ({title}, {message}). Die Integration ist pausiert.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
           }
         },
         "error": {
@@ -215,7 +220,25 @@
         "step": {
           "confirm": {
             "title": "schoolboost: Echtzeit-Fehler",
-            "description": "Die Echtzeit-Verbindung meldete einen Fehler ({title}, {message}). Die Integration ist pausiert.\n\nMit „Absenden“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+            "description": "Die Echtzeit-Verbindung meldete einen Fehler ({title}, {message}). Die Integration ist pausiert.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          }
+        },
+        "error": {
+          "still_failing": "Weiterhin fehlerhaft, die Integration bleibt pausiert.",
+          "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
+        },
+        "abort": {
+          "entry_not_loaded": "Integration ist nicht geladen."
+        }
+      }
+    },
+    "api_data_changed": {
+      "title": "schoolboost: API-Daten geändert",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "schoolboost: API-Daten geändert",
+            "description": "schoolboost hat auf {procedure} mit Daten geantwortet, die die Integration ({title}) nicht sicher lesen kann: {fields}. Die Integration ist pausiert, bis ein Update installiert ist.\n\nMit „OK“ wird es erneut versucht; weichen die Daten weiter ab, pausiert sie wieder."
           }
         },
         "error": {

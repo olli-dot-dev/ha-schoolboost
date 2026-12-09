@@ -86,6 +86,8 @@ class FakeApi:
         self.in_flight = 0
         self.max_in_flight = 0
         self.ws: Any = None
+        # When set, RPCs with another x-schoolboost-rpc-version get a 412.
+        self.server_version: str | None = None
 
     def set(self, label: str, reply: Reply) -> None:
         self.defaults[label] = reply
@@ -117,6 +119,21 @@ class FakeApi:
         self.max_in_flight = max(self.max_in_flight, self.in_flight)
         try:
             await asyncio.sleep(0)
+            sent = headers.get("x-schoolboost-rpc-version")
+            if self.server_version and sent and sent != self.server_version:
+                return FakeResponse(
+                    412,
+                    {},
+                    {
+                        "json": {
+                            "code": "PRECONDITION_FAILED",
+                            "data": {
+                                "upgradeRequired": True,
+                                "serverProtocolVersion": self.server_version,
+                            },
+                        }
+                    },
+                )
             reply = (
                 self.queued[label].pop(0)
                 if self.queued[label]
