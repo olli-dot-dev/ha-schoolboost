@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Quelle für custom_components/schoolboost/brand/icon*.png (Entwurf A „Ranzen“) -->
+  <path d="M100 66V50a28 28 0 0 1 56 0v16" fill="none" stroke="#1E3F6E" stroke-width="14" stroke-linecap="round"/>
+  <rect x="44" y="62" width="168" height="174" rx="40" fill="#2B4C7E"/>
+  <rect x="74" y="176" width="108" height="44" rx="14" fill="#1E3F6E"/>
+  <path d="M44 104a42 42 0 0 1 42-42h84a42 42 0 0 1 42 42v30a12 12 0 0 1-12 12H56a12 12 0 0 1-12-12z" fill="#F5B400"/>
+  <rect x="114" y="128" width="28" height="32" rx="7" fill="#1E3F6E"/>
+  <circle cx="206" cy="58" r="28" fill="#E4572E"/>
+</svg>
