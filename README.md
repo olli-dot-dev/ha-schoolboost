@@ -10,10 +10,33 @@ Krankmeldungen, Termine und Ferien.
 
 ## Installation
 
-HACS → Benutzerdefinierte Repositories → `https://github.com/olli-dot-dev/ha-schoolboost`
-(Kategorie Integration) → installieren → HA neu starten → *Einstellungen → Geräte & Dienste →
-Integration hinzufügen → schoolboost*. Anmeldung mit E-Mail und Passwort des **Eltern-Kontos**.
-Zwei-Faktor-Anmeldung wird in v1 nicht unterstützt.
+Noch nicht im Standard-Store von HACS – vorerst als benutzerdefiniertes Repository installieren.
+
+### Mit einem Klick (empfohlen)
+
+[![Home Assistant öffnen und das Repository im Home Assistant Community Store anzeigen.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=olli-dot-dev&repository=ha-schoolboost&category=integration)
+
+Ein Klick auf den Button fügt das Repository direkt in HACS hinzu und öffnet die Integration.
+Dann auf **Herunterladen** klicken und Home Assistant neu starten.
+
+### Über HACS (benutzerdefiniertes Repository, von Hand)
+
+1. HACS in der Seitenleiste von Home Assistant öffnen
+2. **⋮ → Benutzerdefinierte Repositories** wählen
+3. `https://github.com/olli-dot-dev/ha-schoolboost` mit der Kategorie **Integration** hinzufügen
+4. **schoolboost (inoffiziell)** in der HACS-Liste suchen und auf **Herunterladen** klicken
+5. Home Assistant neu starten
+
+### Manuell
+
+1. Den Ordner `custom_components/schoolboost` in das Verzeichnis `config/custom_components/`
+   von Home Assistant kopieren
+2. Home Assistant neu starten
+
+### Einrichtung
+
+*Einstellungen → Geräte & Dienste → Integration hinzufügen → schoolboost*. Anmeldung mit
+E-Mail und Passwort des **Eltern-Kontos**. Zwei-Faktor-Anmeldung wird in v1 nicht unterstützt.
 
 ## Was du bekommst
 
