@@ -28,7 +28,7 @@ Repo: `olli-dot-dev/ha-schoolboost` (vorerst **privat**). Domain: `schoolboost`.
 ```
 POST /api/rpc/<bereich>/<prozedur>
 Content-Type: application/json
-x-schoolboost-rpc-version: 15
+x-schoolboost-rpc-version: 16
 Origin: https://schule.schoolboost.de
 Cookie: <better-auth Session-Cookie>
 
@@ -40,12 +40,12 @@ Cookie: <better-auth Session-Cookie>
 - **HTTP 412 + `code: PRECONDITION_FAILED` + `data.upgradeRequired: true`** ⇒ Protokollversion veraltet. `data.serverProtocolVersion` enthält die neue Nummer. Antwort-Header `x-schoolboost-rpc-version` ebenfalls.
 - Batch-Endpunkt existiert (`/api/rpc/<pfad>/__batch__`), wird von uns **nicht** genutzt (Einzelaufrufe sind einfacher und robuster).
 
-Die RPC-Protokollversion (`15`) als Konstante `RPC_PROTOCOL_VERSION` in `const.py`. **Nicht** automatisch auf die vom Server gemeldete Version hochsetzen; stattdessen Repair (Abschnitt 6), denn eine neue Version kann geänderte Datenstrukturen bedeuten.
+Die RPC-Protokollversion (`16`, seit 2026-12-09; vorher `15`) als Konstante `RPC_PROTOCOL_VERSION` in `const.py`. **Nicht** automatisch auf die vom Server gemeldete Version hochsetzen; stattdessen Repair (Abschnitt 6), denn eine neue Version kann geänderte Datenstrukturen bedeuten.
 
 > **Ergänzt 2026-12-09 (nach dem Wechsel 15 → 16):** Feldvertrag + Prüflauf statt reinem Update-Warten.
 > - `contract.py` listet je Prozedur jedes Antwortfeld, das ein Parser liest (Pfad + Art). Die Tabelle wird nicht von Hand gepflegt: `tests/test_contract.py` lässt alle Parser mit Zugriffsprotokoll über die Fixtures laufen und schlägt fehl, wenn Code und Tabelle auseinanderlaufen.
 > - Jede Antwort wird lokal gegen den Vertrag geprüft (Feld vorhanden, Art, einige Plausibilitäten wie `dayOfWeek` 0–7, Uhrzeit-/Datumsformat). Verstoß ⇒ Pause + Repair `api_data_changed` mit den Feldnamen. Neue, ungenutzte Felder ⇒ nur Log-Zeile (INFO) + Diagnose, keine Pause.
-> - Repair `rpc_protocol_outdated`: „Absenden“ startet einen **Prüflauf** mit der neuen Version (ein lesender Durchgang über alle genutzten Prozeduren, ~12 Anfragen, nichts wird übernommen). Besteht er, zeigt der Dialog das Ergebnis und übernimmt die Version erst nach erneuter Bestätigung (gespeichert im Store; eine neuere eingebaute Version hat Vorrang). Sonst bleibt die Integration pausiert und der Dialog nennt die Abweichungen.
+> - Repair `rpc_protocol_outdated`: „OK“ startet einen **Prüflauf** mit der neuen Version (ein lesender Durchgang über alle genutzten Prozeduren, ~12 Anfragen, nichts wird übernommen). Besteht er, zeigt der Dialog das Ergebnis und übernimmt die Version erst nach erneuter Bestätigung (gespeichert im Store; eine neuere eingebaute Version hat Vorrang). Sonst bleibt die Integration pausiert und der Dialog nennt die Abweichungen.
 > - Weiterhin nie automatisch: der Prüflauf startet nur auf Klick, die Übernahme nur nach bestandenem Prüflauf und zweitem Klick.
 
 ### 1.2 Authentifizierung (better-auth)

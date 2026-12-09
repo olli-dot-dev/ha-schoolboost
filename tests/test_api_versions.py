@@ -21,7 +21,7 @@ def _sent_versions(api: FakeApi) -> set[str]:
 
 
 async def _bump_server(loaded: Any, api: FakeApi, freezer: Any) -> Any:
-    api.server_version = "16"
+    api.server_version = "17"
     freezer.tick(timedelta(minutes=5))
     await loaded.async_cycle()
     assert loaded.pause.kind == "rpc_protocol_outdated"
@@ -29,7 +29,7 @@ async def _bump_server(loaded: Any, api: FakeApi, freezer: Any) -> Any:
     iid = issue_id("rpc_protocol_outdated", loaded.entry.entry_id)
     flow = await flows.async_init(DOMAIN, data={"issue_id": iid})
     assert flow["step_id"] == "confirm"
-    assert flow["description_placeholders"]["new"] == "16"
+    assert flow["description_placeholders"]["new"] == "17"
     return flows, flow
 
 
@@ -48,7 +48,7 @@ async def test_probe_passes_and_adopts(
     assert int(placeholders["checked"]) > 40
     assert "chat/getMyChats: chats[].pinned" in placeholders["new_fields"]
     # Probe: every used procedure once, all with the new version, nothing applied.
-    assert _sent_versions(api) == {"16"}
+    assert _sent_versions(api) == {"17"}
     labels = set(api.labels())
     assert {
         "parents/getChildTimetable",
@@ -57,21 +57,21 @@ async def test_probe_passes_and_adopts(
         "notifications/getFeed",
     } <= labels
     assert loaded.paused
-    assert loaded.client.protocol_version == "15"
+    assert loaded.client.protocol_version == "16"
 
     result = await flows.async_configure(result["flow_id"], {})
     assert result["type"] == "create_entry"
     await settle(hass)
     assert not loaded.paused
-    assert loaded.store.state.rpc_version == "16"
-    assert _sent_versions(api) == {"16"}
+    assert loaded.store.state.rpc_version == "17"
+    assert _sent_versions(api) == {"17"}
 
     # Survives a restart.
     assert await hass.config_entries.async_unload(entry.entry_id)
     hass.set_state(CoreState.starting)
     manager = await setup(hass, entry)
     hass.set_state(CoreState.running)
-    assert manager.client.protocol_version == "16"
+    assert manager.client.protocol_version == "17"
     assert not manager.paused
 
 
@@ -91,7 +91,7 @@ async def test_probe_finds_changed_field_and_stays_paused(
         in result["description_placeholders"]["problems"]
     )
     assert loaded.paused
-    assert loaded.client.protocol_version == "15"
+    assert loaded.client.protocol_version == "16"
     assert loaded.store.state.rpc_version is None
     assert loaded.last_probe is not None
     assert not loaded.last_probe.ok
@@ -161,11 +161,11 @@ async def test_new_unused_fields_are_noted_not_paused(
 
 
 def test_effective_version() -> None:
-    assert effective_rpc_version(None) == "15"
-    assert effective_rpc_version("16") == "16"
+    assert effective_rpc_version(None) == "16"
+    assert effective_rpc_version("17") == "17"
     # A later update with a newer built-in version wins over an old adoption.
-    assert effective_rpc_version("14") == "15"
-    assert effective_rpc_version("x") == "15"
+    assert effective_rpc_version("15") == "16"
+    assert effective_rpc_version("x") == "16"
 
 
 async def test_passed_probe_is_reused_when_reopened(

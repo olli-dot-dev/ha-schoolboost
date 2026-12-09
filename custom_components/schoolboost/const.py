@@ -16,7 +16,7 @@ USER_AGENT: Final = f"ha-schoolboost/{VERSION} (Home Assistant)"
 # oRPC protocol version sent as `x-schoolboost-rpc-version`. Never bump this
 # automatically: a new server version may mean changed data structures. A
 # newer one is only used after the user ran the repair probe and it passed.
-RPC_PROTOCOL_VERSION: Final = "15"
+RPC_PROTOCOL_VERSION: Final = "16"
 RPC_VERSION_HEADER: Final = "x-schoolboost-rpc-version"
 # Verified to yield AUTH_SUCCESS; the web client's own value is still open.
 WS_PROTOCOL_VERSION: Final = "1"

@@ -39,7 +39,7 @@ def _issues(hass: HomeAssistant) -> list[str]:
             {
                 "json": {
                     "code": "PRECONDITION_FAILED",
-                    "data": {"upgradeRequired": True, "serverProtocolVersion": "16"},
+                    "data": {"upgradeRequired": True, "serverProtocolVersion": "17"},
                 }
             },
             {},
@@ -106,8 +106,8 @@ async def test_http_error_pauses(
         issue = ir.async_get(hass).async_get_issue(
             DOMAIN, issue_id(kind, loaded.entry.entry_id)
         )
-        assert issue.translation_placeholders["new"] == "16"
-        assert issue.translation_placeholders["old"] == "15"
+        assert issue.translation_placeholders["new"] == "17"
+        assert issue.translation_placeholders["old"] == "16"
 
 
 async def test_refresh_service_guards(

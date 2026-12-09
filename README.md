@@ -115,7 +115,7 @@ Der Account ist der echte Eltern-Zugang. Deshalb:
 - **API-Änderungen:** Jede Antwort wird gegen die Liste der genutzten Felder geprüft; fehlt
   ein Feld oder ändert es seine Art, pausiert die Integration mit den Feldnamen in der Reparatur.
   Neue, ungenutzte Felder stehen nur in Log und Diagnose. Meldet schoolboost eine neue
-  API-Version, prüft „Absenden“ in der Reparatur diese Version mit einem lesenden Testabgleich
+  API-Version, prüft „OK“ in der Reparatur diese Version mit einem lesenden Testabgleich
   (~12 Anfragen) und übernimmt sie erst nach einer zweiten Bestätigung.
 - Höchstens 1 automatischer Login-Versuch pro 6 Stunden, nie in Schleife.
 - Alle Anfragen nacheinander, mind. 0,5 s Abstand, harter Deckel 40/Stunde und 400/Tag.
