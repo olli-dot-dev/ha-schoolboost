@@ -10,22 +10,23 @@ Krankmeldungen, Termine und Ferien.
 
 ## Installation
 
-Noch nicht im Standard-Store von HACS – vorerst als benutzerdefiniertes Repository installieren.
+### Marketplace (ab Home Assistant 2026.11)
 
-### Mit einem Klick (empfohlen)
+Seit 2026.11 ist HACS als **Marketplace** fest in Home Assistant eingebaut.
 
-[![Home Assistant öffnen und das Repository im Home Assistant Community Store anzeigen.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=olli-dot-dev&repository=ha-schoolboost&category=integration)
+[![Repository im Marketplace deiner Home-Assistant-Instanz öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=olli-dot-dev&repository=ha-schoolboost&category=integration)
 
-Ein Klick auf den Button fügt das Repository direkt in HACS hinzu und öffnet die Integration.
-Dann auf **Herunterladen** klicken und Home Assistant neu starten.
+Auf den Button klicken oder das Repository von Hand hinzufügen:
 
-### Über HACS (benutzerdefiniertes Repository, von Hand)
+1. **Einstellungen → Marketplace** öffnen
+2. **Über Link hinzufügen** wählen und `https://github.com/olli-dot-dev/ha-schoolboost` einfügen
+3. **schoolboost (inoffiziell)** öffnen und **Installieren** wählen
 
-1. HACS in der Seitenleiste von Home Assistant öffnen
-2. **⋮ → Benutzerdefinierte Repositories** wählen
-3. `https://github.com/olli-dot-dev/ha-schoolboost` mit der Kategorie **Integration** hinzufügen
-4. **schoolboost (inoffiziell)** in der HACS-Liste suchen und auf **Herunterladen** klicken
-5. Home Assistant neu starten
+Fordert Home Assistant unter **Einstellungen → System → Reparaturen** einen Neustart an,
+einmal neu starten.
+
+Unter Home Assistant 2026.10 mit HACS: **HACS → ⋮ → Benutzerdefinierte Repositories**,
+den Link oben mit Kategorie **Integration** hinzufügen, herunterladen, neu starten.
 
 ### Manuell
 
