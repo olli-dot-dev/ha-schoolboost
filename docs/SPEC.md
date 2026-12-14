@@ -296,7 +296,7 @@ Der Account ist der echte Eltern-Zugang zur Schulkommunikation. Eine Sperrung w�
 | `last_message` | sensor | Text der neuesten Nachricht über alle Kanäle (gekürzt); Attr.: `chat_name`, `sender`, `created_at`, `full_text`, `has_attachments`, `chat_id`, `message_id` |
 | `last_notification` | sensor | Titel; Attr.: `text` (HTML entfernt), `occurred_at` |
 | `new_messages` | binary_sensor | an, solange `unread_messages > 0` |
-| `sick_leaves_open` | sensor | Anzahl Krankmeldungen; Attr.: Liste (defensiv) |
+| `sick_leaves_open` | sensor | Anzahl Krankmeldungen; Attr. `items`: je Eintrag nur `child_id`, `start`, `end` (lokale Tage) – keine Rohdaten, solange die Struktur unbekannt ist (Review-Hinweis hacs/default#16079) |
 | `next_holiday` | sensor (timestamp) | Beginn der nächsten Ferien; Attr.: `name`, `end` |
 | `day_type` | sensor (enum, Diagnose) | `school_day` / `eve_of_school_day` / `free_day` |
 | `next_update` | sensor (timestamp, Diagnose) | nächster geplanter Abgleich |

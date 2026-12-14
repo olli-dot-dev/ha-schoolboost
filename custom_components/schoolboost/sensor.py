@@ -26,7 +26,7 @@ from .const import (
 )
 from .coordinator import DailyCoordinator, MessagesCoordinator
 from .entity import StatusEntity, account_device, chat_device, child_device
-from .models import Chat, Child, Lesson
+from .models import Chat, Child, Lesson, sick_leave_summary
 
 if TYPE_CHECKING:
     from . import SchoolboostConfigEntry
@@ -145,7 +145,12 @@ def _last_notification_attrs(m: SchoolboostManager) -> dict[str, Any] | None:
 def _sick_attrs(m: SchoolboostManager) -> dict[str, Any] | None:
     if m.sick_leaves is None:
         return None
-    return {"items": m.sick_leaves[:MAX_LIST_ATTR]}
+    child_ids = [c.id for c in m.daily.data.children]
+    return {
+        "items": [
+            sick_leave_summary(raw, child_ids) for raw in m.sick_leaves[:MAX_LIST_ATTR]
+        ]
+    }
 
 
 ACCOUNT_MESSAGE_SENSORS = (

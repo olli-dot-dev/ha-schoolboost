@@ -291,3 +291,40 @@ async def test_sick_leaves_hourly_in_school_morning(
     freezer.tick(timedelta(minutes=55))
     await loaded.async_cycle()
     assert api.count("sickLeaves/list") == first + 1
+
+
+async def test_sick_leave_attributes_carry_only_child_and_dates(
+    hass: HomeAssistant, loaded: Any, api: FakeApi, freezer: Any
+) -> None:
+    record = {
+        "id": "sl-1",
+        "student": {"id": "child-1", "fullName": "Kind Eins"},
+        "startDate": "2026-12-02",
+        "endDate": "2026-12-03T23:30:00.000Z",
+        "reason": "Fieber",
+        "note": "Arzttermin am Nachmittag",
+        "contactPhone": "0123 456789",
+    }
+    api.set(
+        "sickLeaves/list",
+        Reply(body={"json": {"data": [record], "pageInfo": {"hasNextPage": False}}}),
+    )
+    freezer.tick(timedelta(hours=1))
+    await loaded.async_cycle()
+    state = hass.states.get("sensor.schoolboost_account_sick_leaves")
+    assert state.state == "1"
+    # endDate is late evening UTC -> the next calendar day in Berlin.
+    assert state.attributes["items"] == [
+        {"child_id": "child-1", "start": "2026-12-02", "end": "2026-12-04"}
+    ]
+    for secret in ("Fieber", "Arzttermin", "0123", "Kind Eins", "sl-1"):
+        assert secret not in repr(state.attributes)
+
+
+def test_sick_leave_summary_without_known_child() -> None:
+    from custom_components.schoolboost.models import sick_leave_summary
+
+    summary = sick_leave_summary({"from": 1765000000000, "x": "other"}, ["child-1"])
+    assert summary["child_id"] is None
+    assert summary["start"] is not None
+    assert summary["end"] is None

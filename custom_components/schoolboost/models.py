@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
@@ -333,6 +334,44 @@ class Child:
 
 def _str(value: Any) -> str | None:
     return str(value) if value not in (None, "") else None
+
+
+SICK_START_KEYS = ("startDate", "from", "start", "date")
+SICK_END_KEYS = ("endDate", "to", "end", "until")
+
+
+def _local_day(value: Any) -> str | None:
+    """`YYYY-MM-DD` stays as is; a datetime becomes its local calendar day."""
+    if isinstance(value, str) and len(value) == 10:  # noqa: PLR2004
+        day = parse_date(value)
+        return day.isoformat() if day else None
+    moment = parse_dt(value)
+    return dt_util.as_local(moment).date().isoformat() if moment else None
+
+
+def sick_leave_summary(raw: Any, child_ids: list[str]) -> dict[str, str | None]:
+    """Only what the card shows: whose sick leave, from when, until when.
+
+    The record's shape is not verified yet (spec 14), so everything else it
+    may carry (reasons, notes, contacts) stays out of states and recorder.
+    The child is found by its known id anywhere in the record; nothing but
+    an id we already know is ever copied.
+    """
+    data = as_dict(raw)
+    text = json.dumps(raw, default=str)
+    child = next((cid for cid in child_ids if cid and cid in text), None)
+
+    def first(keys: tuple[str, ...]) -> str | None:
+        for key in keys:
+            if (day := _local_day(data.get(key))) is not None:
+                return day
+        return None
+
+    return {
+        "child_id": child,
+        "start": first(SICK_START_KEYS),
+        "end": first(SICK_END_KEYS),
+    }
 
 
 @dataclass(frozen=True)

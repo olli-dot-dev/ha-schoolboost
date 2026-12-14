@@ -447,9 +447,8 @@ class SchoolboostChildCard extends HTMLElement {
   _sick(model, t) {
     const sensor = this._state(model.account.sick_leaves_open);
     const items = usable(sensor) && Array.isArray(sensor.attributes.items) ? sensor.attributes.items : [];
-    // Shape not verified yet: an item belongs to this child if it mentions
-    // the child's id anywhere.
-    const mine = items.filter((item) => JSON.stringify(item).includes(model.childId));
+    // The integration reduces each sick leave to {child_id, start, end}.
+    const mine = items.filter((item) => item && item.child_id === model.childId);
     if (!mine.length) return "";
     return mine
       .map((item) => {
@@ -461,12 +460,8 @@ class SchoolboostChildCard extends HTMLElement {
   }
 
   _range(item) {
-    const pick = (...keys) => {
-      for (const key of keys) if (item[key]) return parseDay(item[key]);
-      return null;
-    };
-    const from = pick("startDate", "from", "start", "date");
-    const to = pick("endDate", "to", "end", "until");
+    const from = item.start ? parseDay(item.start) : null;
+    const to = item.end ? parseDay(item.end) : null;
     const fmt = (d) => this._fmtDate(d, { weekday: "short", day: "numeric", month: "numeric" });
     if (from && to && from.toDateString() !== to.toDateString()) return `${fmt(from)} – ${fmt(to)}`;
     return from ? fmt(from) : "";
