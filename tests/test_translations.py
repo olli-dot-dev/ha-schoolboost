@@ -28,4 +28,9 @@ def test_every_issue_translated() -> None:
     strings = json.loads((BASE / "strings.json").read_text())
     for kind in ALL_ISSUES:
         assert kind in strings["issues"], kind
-        assert "confirm" in strings["issues"][kind]["fix_flow"]["step"]
+        flow = strings["issues"][kind]["fix_flow"]
+        assert "confirm" in flow["step"]
+        # Any dialog can turn out to be about a new API version.
+        assert "adopt" in flow["step"], kind
+        assert kind == "rpc_protocol_outdated" or "version" in flow["step"], kind
+        assert {"probe_failed", "cause_changed"} <= set(flow["abort"]), kind

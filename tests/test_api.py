@@ -72,11 +72,11 @@ async def test_rpc_headers_and_body(api: FakeApi) -> None:
             {
                 "json": {
                     "code": "PRECONDITION_FAILED",
-                    "data": {"upgradeRequired": True, "serverProtocolVersion": "16"},
+                    "data": {"upgradeRequired": True, "serverProtocolVersion": "19"},
                 }
             },
             {},
-            lambda e: e.is_protocol_outdated and e.server_version == "16",
+            lambda e: e.is_protocol_outdated and e.server_version == "19",
         ),
         (401, {"json": {"code": "UNAUTHORIZED"}}, {}, lambda e: e.is_auth),
         (

@@ -28,7 +28,7 @@ Repo: `olli-dot-dev/ha-schoolboost` (vorerst **privat**). Domain: `schoolboost`.
 ```
 POST /api/rpc/<bereich>/<prozedur>
 Content-Type: application/json
-x-schoolboost-rpc-version: 16
+x-schoolboost-rpc-version: 19
 Origin: https://schule.schoolboost.de
 Cookie: <better-auth Session-Cookie>
 
@@ -40,7 +40,7 @@ Cookie: <better-auth Session-Cookie>
 - **HTTP 412 + `code: PRECONDITION_FAILED` + `data.upgradeRequired: true`** ⇒ Protokollversion veraltet. `data.serverProtocolVersion` enthält die neue Nummer. Antwort-Header `x-schoolboost-rpc-version` ebenfalls.
 - Batch-Endpunkt existiert (`/api/rpc/<pfad>/__batch__`), wird von uns **nicht** genutzt (Einzelaufrufe sind einfacher und robuster).
 
-Die RPC-Protokollversion (`16`, seit 2026-12-09; vorher `15`) als Konstante `RPC_PROTOCOL_VERSION` in `const.py`. **Nicht** automatisch auf die vom Server gemeldete Version hochsetzen; stattdessen Repair (Abschnitt 6), denn eine neue Version kann geänderte Datenstrukturen bedeuten.
+Die RPC-Protokollversion (`19`, seit 2026-12-27; vorher `16`, `15`) als Konstante `RPC_PROTOCOL_VERSION` in `const.py`. **Nicht** automatisch auf die vom Server gemeldete Version hochsetzen; stattdessen Repair (Abschnitt 6), denn eine neue Version kann geänderte Datenstrukturen bedeuten.
 
 > **Ergänzt 2026-12-09 (nach dem Wechsel 15 → 16):** Feldvertrag + Prüflauf statt reinem Update-Warten.
 > - `contract.py` listet je Prozedur jedes Antwortfeld, das ein Parser liest (Pfad + Art). Die Tabelle wird nicht von Hand gepflegt: `tests/test_contract.py` lässt alle Parser mit Zugriffsprotokoll über die Fixtures laufen und schlägt fehl, wenn Code und Tabelle auseinanderlaufen.
@@ -226,7 +226,7 @@ Alle anderen ignorieren (Debug-Log nur mit Typ, nie mit Inhalt).
 
 - 400 mit `zodError` ⇒ deutet auf geänderte API-Struktur hin; im Repair-Text erwähnen.
 - **Ausnahme (2026-11-30):** HTTP 403 auf `parents/getChildTimetable` pausiert nicht – der Stundenplan gilt als von der Schule nicht freigegeben (Sensoren leer, Hinweis auf der Karte, täglich erneut gefragt). Jeder andere Fehler, auch ein 500 auf derselben Prozedur, pausiert weiter.
-- Fix-Flow „Erneut versuchen“: ein einzelner Testaufruf (`auth/get-session` + `chat/getTotalUnreadMessages`). Erfolgreich → Issue löschen, Pause aufheben, Coordinators + WS neu starten. Fehlgeschlagen → Issue mit aktuellem Grund aktualisieren, bleibt pausiert.
+- Fix-Flow „Erneut versuchen“: ein einzelner Testaufruf (`auth/get-session` + `chat/getTotalUnreadMessages`). Erfolgreich → Issue löschen, Pause aufheben, Coordinators + WS neu starten. Fehlgeschlagen → Issue mit aktuellem Grund aktualisieren, bleibt pausiert. Hat sich der Grund dabei geändert (Issue ersetzt), führt der offene Dialog bei einer neuen API-Version direkt zum Prüflauf (eigener Klick), sonst verweist er auf den neuen Eintrag.
 - Zusätzlich lösen ein **Neuladen** der Integration oder ein erfolgreicher Reauth die Pause auf.
 - Nur **ein** aktives Issue zur Zeit (das neueste ersetzt ältere).
 

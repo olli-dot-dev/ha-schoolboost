@@ -21,7 +21,7 @@ def _sent_versions(api: FakeApi) -> set[str]:
 
 
 async def _bump_server(loaded: Any, api: FakeApi, freezer: Any) -> Any:
-    api.server_version = "17"
+    api.server_version = "20"
     freezer.tick(timedelta(minutes=5))
     await loaded.async_cycle()
     assert loaded.pause.kind == "rpc_protocol_outdated"
@@ -29,7 +29,7 @@ async def _bump_server(loaded: Any, api: FakeApi, freezer: Any) -> Any:
     iid = issue_id("rpc_protocol_outdated", loaded.entry.entry_id)
     flow = await flows.async_init(DOMAIN, data={"issue_id": iid})
     assert flow["step_id"] == "confirm"
-    assert flow["description_placeholders"]["new"] == "17"
+    assert flow["description_placeholders"]["new"] == "20"
     return flows, flow
 
 
@@ -48,7 +48,7 @@ async def test_probe_passes_and_adopts(
     assert int(placeholders["checked"]) > 40
     assert "chat/getMyChats: chats[].pinned" in placeholders["new_fields"]
     # Probe: every used procedure once, all with the new version, nothing applied.
-    assert _sent_versions(api) == {"17"}
+    assert _sent_versions(api) == {"20"}
     labels = set(api.labels())
     assert {
         "parents/getChildTimetable",
@@ -57,21 +57,21 @@ async def test_probe_passes_and_adopts(
         "notifications/getFeed",
     } <= labels
     assert loaded.paused
-    assert loaded.client.protocol_version == "16"
+    assert loaded.client.protocol_version == "19"
 
     result = await flows.async_configure(result["flow_id"], {})
     assert result["type"] == "create_entry"
     await settle(hass)
     assert not loaded.paused
-    assert loaded.store.state.rpc_version == "17"
-    assert _sent_versions(api) == {"17"}
+    assert loaded.store.state.rpc_version == "20"
+    assert _sent_versions(api) == {"20"}
 
     # Survives a restart.
     assert await hass.config_entries.async_unload(entry.entry_id)
     hass.set_state(CoreState.starting)
     manager = await setup(hass, entry)
     hass.set_state(CoreState.running)
-    assert manager.client.protocol_version == "17"
+    assert manager.client.protocol_version == "20"
     assert not manager.paused
 
 
@@ -91,7 +91,7 @@ async def test_probe_finds_changed_field_and_stays_paused(
         in result["description_placeholders"]["problems"]
     )
     assert loaded.paused
-    assert loaded.client.protocol_version == "16"
+    assert loaded.client.protocol_version == "19"
     assert loaded.store.state.rpc_version is None
     assert loaded.last_probe is not None
     assert not loaded.last_probe.ok
@@ -161,11 +161,11 @@ async def test_new_unused_fields_are_noted_not_paused(
 
 
 def test_effective_version() -> None:
-    assert effective_rpc_version(None) == "16"
-    assert effective_rpc_version("17") == "17"
+    assert effective_rpc_version(None) == "19"
+    assert effective_rpc_version("20") == "20"
     # A later update with a newer built-in version wins over an old adoption.
-    assert effective_rpc_version("15") == "16"
-    assert effective_rpc_version("x") == "16"
+    assert effective_rpc_version("18") == "19"
+    assert effective_rpc_version("x") == "19"
 
 
 async def test_passed_probe_is_reused_when_reopened(
@@ -202,3 +202,70 @@ async def test_stale_passed_probe_is_not_reused(
     flow = await flows.async_init(DOMAIN, data={"issue_id": iid})
     await flows.async_configure(flow["flow_id"], {})
     assert api.count("parents/getChildren") == 1
+
+
+async def _open_api_error(loaded: Any, api: FakeApi, freezer: Any) -> tuple[Any, Any]:
+    """Pause on a maintenance 503 and open its repair dialog."""
+    api.set(
+        "chat/getMyChats", Reply(status=503, body={"json": {"code": "MAINTENANCE"}})
+    )
+    freezer.tick(timedelta(minutes=5))
+    await loaded.async_cycle()
+    assert loaded.pause.kind == "api_error"
+    api.set("chat/getMyChats", Reply(body=load("chats.json")))
+    flows = loaded.hass.data["repairs"]["flow_manager"]
+    iid = issue_id("api_error", loaded.entry.entry_id)
+    return flows, await flows.async_init(DOMAIN, data={"issue_id": iid})
+
+
+async def test_api_error_dialog_continues_with_new_version(
+    hass: HomeAssistant, loaded: Any, api: FakeApi, freezer: Any
+) -> None:
+    flows, flow = await _open_api_error(loaded, api, freezer)
+    # Maintenance over, but the server came back with a new API version.
+    api.server_version = "20"
+    api.reset_calls()
+    result = await flows.async_configure(flow["flow_id"], {})
+    assert result["step_id"] == "version"
+    assert result["description_placeholders"]["old"] == "19"
+    assert result["description_placeholders"]["new"] == "20"
+    # Only the test call so far; the probe needs its own click.
+    assert _sent_versions(api) == {"19"}
+    api.reset_calls()
+    result = await flows.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "adopt"
+    assert _sent_versions(api) == {"20"}
+    assert loaded.paused
+    result = await flows.async_configure(result["flow_id"], {})
+    assert result["type"] == "create_entry"
+    await settle(hass)
+    assert not loaded.paused
+    assert loaded.client.protocol_version == "20"
+    assert not [i for i in ir.async_get(hass).issues.values() if i.domain == DOMAIN]
+
+
+async def test_replaced_dialog_makes_no_request(
+    hass: HomeAssistant, loaded: Any, api: FakeApi, freezer: Any
+) -> None:
+    flows, flow = await _open_api_error(loaded, api, freezer)
+    api.server_version = "20"
+    assert not await loaded.async_try_resume()
+    api.reset_calls()
+    result = await flows.async_configure(flow["flow_id"], {})
+    assert result["step_id"] == "version"
+    assert api.calls == []
+
+
+async def test_dialog_points_to_new_issue_on_other_cause(
+    hass: HomeAssistant, loaded: Any, api: FakeApi, freezer: Any
+) -> None:
+    flows, flow = await _open_api_error(loaded, api, freezer)
+    api.set("chat/getTotalUnreadMessages", Reply(status=401))
+    result = await flows.async_configure(flow["flow_id"], {})
+    assert result["type"] == "abort"
+    assert result["reason"] == "cause_changed"
+    assert loaded.pause.kind == "auth_failed"
+    issue = ir.async_get(hass).async_get_issue(
+        DOMAIN, issue_id("auth_failed", loaded.entry.entry_id)
+    )
+    assert issue is not None
