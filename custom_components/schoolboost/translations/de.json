@@ -84,7 +84,8 @@
         },
         "abort": {
           "entry_not_loaded": "Integration ist nicht geladen.",
-          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}"
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}",
+          "cause_changed": "Die Integration ist inzwischen aus einem anderen Grund pausiert. Schließe diesen Dialog und öffne unter „Reparaturen“ den neuen schoolboost-Eintrag."
         }
       }
     },
@@ -95,6 +96,14 @@
           "confirm": {
             "title": "schoolboost: Echtzeit-Protokoll geändert",
             "description": "schoolboost hat das WebSocket-Protokoll (bisher Version {old}) geändert. Die Integration ({title}) ist pausiert, bis ein Update installiert ist.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          },
+          "version": {
+            "title": "schoolboost: API-Version geändert",
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert.\n\nMit „OK“ wird Version {new} mit einem lesenden Testabgleich (etwa 12 Anfragen) geprüft: Sind alle Felder, die die Integration nutzt, unverändert? Übernommen wird dabei noch nichts."
+          },
+          "adopt": {
+            "title": "schoolboost: API-Version {new} übernehmen?",
+            "description": "Version {new} geprüft: {checked} genutzte Felder in {procedures} Abfragen sind unverändert.\n\nDerzeit nicht prüfbar (keine Daten): {unchecked}\n\nNeue Felder, die die Integration nicht nutzt: {new_fields}\n\nMit „OK“ wird ab jetzt Version {new} verwendet und die Integration läuft weiter."
           }
         },
         "error": {
@@ -102,7 +111,9 @@
           "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "Integration ist nicht geladen."
+          "entry_not_loaded": "Integration ist nicht geladen.",
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}",
+          "cause_changed": "Die Integration ist inzwischen aus einem anderen Grund pausiert. Schließe diesen Dialog und öffne unter „Reparaturen“ den neuen schoolboost-Eintrag."
         }
       }
     },
@@ -113,6 +124,14 @@
           "confirm": {
             "title": "schoolboost: Anmeldung fehlgeschlagen",
             "description": "Anmeldung bei schoolboost fehlgeschlagen ({title}, {procedure}, HTTP {status}). Die Integration ist pausiert. Automatische Anmeldeversuche finden zum Schutz des Kontos höchstens alle 6 Stunden statt.\n\nMit „OK“ startet die erneute Anmeldung (Passwort eingeben)."
+          },
+          "version": {
+            "title": "schoolboost: API-Version geändert",
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert.\n\nMit „OK“ wird Version {new} mit einem lesenden Testabgleich (etwa 12 Anfragen) geprüft: Sind alle Felder, die die Integration nutzt, unverändert? Übernommen wird dabei noch nichts."
+          },
+          "adopt": {
+            "title": "schoolboost: API-Version {new} übernehmen?",
+            "description": "Version {new} geprüft: {checked} genutzte Felder in {procedures} Abfragen sind unverändert.\n\nDerzeit nicht prüfbar (keine Daten): {unchecked}\n\nNeue Felder, die die Integration nicht nutzt: {new_fields}\n\nMit „OK“ wird ab jetzt Version {new} verwendet und die Integration läuft weiter."
           }
         },
         "error": {
@@ -120,7 +139,9 @@
           "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "Integration ist nicht geladen."
+          "entry_not_loaded": "Integration ist nicht geladen.",
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}",
+          "cause_changed": "Die Integration ist inzwischen aus einem anderen Grund pausiert. Schließe diesen Dialog und öffne unter „Reparaturen“ den neuen schoolboost-Eintrag."
         }
       }
     },
@@ -131,6 +152,14 @@
           "confirm": {
             "title": "schoolboost: Anfragen begrenzt",
             "description": "schoolboost begrenzt die Anfragen ({title}). Intervalle prüfen. Frühestens erneut versuchen: {retry_after}.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          },
+          "version": {
+            "title": "schoolboost: API-Version geändert",
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert.\n\nMit „OK“ wird Version {new} mit einem lesenden Testabgleich (etwa 12 Anfragen) geprüft: Sind alle Felder, die die Integration nutzt, unverändert? Übernommen wird dabei noch nichts."
+          },
+          "adopt": {
+            "title": "schoolboost: API-Version {new} übernehmen?",
+            "description": "Version {new} geprüft: {checked} genutzte Felder in {procedures} Abfragen sind unverändert.\n\nDerzeit nicht prüfbar (keine Daten): {unchecked}\n\nNeue Felder, die die Integration nicht nutzt: {new_fields}\n\nMit „OK“ wird ab jetzt Version {new} verwendet und die Integration läuft weiter."
           }
         },
         "error": {
@@ -138,7 +167,9 @@
           "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "Integration ist nicht geladen."
+          "entry_not_loaded": "Integration ist nicht geladen.",
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}",
+          "cause_changed": "Die Integration ist inzwischen aus einem anderen Grund pausiert. Schließe diesen Dialog und öffne unter „Reparaturen“ den neuen schoolboost-Eintrag."
         }
       }
     },
@@ -149,6 +180,14 @@
           "confirm": {
             "title": "schoolboost: Sitzung beendet",
             "description": "Die schoolboost-Sitzung von {title} wurde beendet. Möglicherweise wurde die Sitzung durch eine Anmeldung auf einem anderen Gerät beendet. Es erfolgt keine automatische Neuanmeldung, damit sich Integration und Handy-App nicht gegenseitig abmelden.\n\nMit „OK“ startet die erneute Anmeldung (Passwort eingeben)."
+          },
+          "version": {
+            "title": "schoolboost: API-Version geändert",
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert.\n\nMit „OK“ wird Version {new} mit einem lesenden Testabgleich (etwa 12 Anfragen) geprüft: Sind alle Felder, die die Integration nutzt, unverändert? Übernommen wird dabei noch nichts."
+          },
+          "adopt": {
+            "title": "schoolboost: API-Version {new} übernehmen?",
+            "description": "Version {new} geprüft: {checked} genutzte Felder in {procedures} Abfragen sind unverändert.\n\nDerzeit nicht prüfbar (keine Daten): {unchecked}\n\nNeue Felder, die die Integration nicht nutzt: {new_fields}\n\nMit „OK“ wird ab jetzt Version {new} verwendet und die Integration läuft weiter."
           }
         },
         "error": {
@@ -156,7 +195,9 @@
           "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "Integration ist nicht geladen."
+          "entry_not_loaded": "Integration ist nicht geladen.",
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}",
+          "cause_changed": "Die Integration ist inzwischen aus einem anderen Grund pausiert. Schließe diesen Dialog und öffne unter „Reparaturen“ den neuen schoolboost-Eintrag."
         }
       }
     },
@@ -167,6 +208,14 @@
           "confirm": {
             "title": "schoolboost: Anfragebudget erreicht",
             "description": "Die Integration ({title}) hat ihr Anfragebudget erreicht und pausiert zum Schutz des Accounts. Erneut versuchen frühestens: {retry_after}.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          },
+          "version": {
+            "title": "schoolboost: API-Version geändert",
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert.\n\nMit „OK“ wird Version {new} mit einem lesenden Testabgleich (etwa 12 Anfragen) geprüft: Sind alle Felder, die die Integration nutzt, unverändert? Übernommen wird dabei noch nichts."
+          },
+          "adopt": {
+            "title": "schoolboost: API-Version {new} übernehmen?",
+            "description": "Version {new} geprüft: {checked} genutzte Felder in {procedures} Abfragen sind unverändert.\n\nDerzeit nicht prüfbar (keine Daten): {unchecked}\n\nNeue Felder, die die Integration nicht nutzt: {new_fields}\n\nMit „OK“ wird ab jetzt Version {new} verwendet und die Integration läuft weiter."
           }
         },
         "error": {
@@ -174,7 +223,9 @@
           "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "Integration ist nicht geladen."
+          "entry_not_loaded": "Integration ist nicht geladen.",
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}",
+          "cause_changed": "Die Integration ist inzwischen aus einem anderen Grund pausiert. Schließe diesen Dialog und öffne unter „Reparaturen“ den neuen schoolboost-Eintrag."
         }
       }
     },
@@ -185,6 +236,14 @@
           "confirm": {
             "title": "schoolboost: API-Fehler",
             "description": "schoolboost hat mit HTTP {status} auf {procedure} geantwortet: {message}{zod}. Steht dort „(zodError)“, hat sich vermutlich die Datenstruktur der API geändert.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          },
+          "version": {
+            "title": "schoolboost: API-Version geändert",
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert.\n\nMit „OK“ wird Version {new} mit einem lesenden Testabgleich (etwa 12 Anfragen) geprüft: Sind alle Felder, die die Integration nutzt, unverändert? Übernommen wird dabei noch nichts."
+          },
+          "adopt": {
+            "title": "schoolboost: API-Version {new} übernehmen?",
+            "description": "Version {new} geprüft: {checked} genutzte Felder in {procedures} Abfragen sind unverändert.\n\nDerzeit nicht prüfbar (keine Daten): {unchecked}\n\nNeue Felder, die die Integration nicht nutzt: {new_fields}\n\nMit „OK“ wird ab jetzt Version {new} verwendet und die Integration läuft weiter."
           }
         },
         "error": {
@@ -192,7 +251,9 @@
           "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "Integration ist nicht geladen."
+          "entry_not_loaded": "Integration ist nicht geladen.",
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}",
+          "cause_changed": "Die Integration ist inzwischen aus einem anderen Grund pausiert. Schließe diesen Dialog und öffne unter „Reparaturen“ den neuen schoolboost-Eintrag."
         }
       }
     },
@@ -203,6 +264,14 @@
           "confirm": {
             "title": "schoolboost: nicht erreichbar",
             "description": "schoolboost war dreimal hintereinander nicht erreichbar ({title}, {message}). Die Integration ist pausiert.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          },
+          "version": {
+            "title": "schoolboost: API-Version geändert",
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert.\n\nMit „OK“ wird Version {new} mit einem lesenden Testabgleich (etwa 12 Anfragen) geprüft: Sind alle Felder, die die Integration nutzt, unverändert? Übernommen wird dabei noch nichts."
+          },
+          "adopt": {
+            "title": "schoolboost: API-Version {new} übernehmen?",
+            "description": "Version {new} geprüft: {checked} genutzte Felder in {procedures} Abfragen sind unverändert.\n\nDerzeit nicht prüfbar (keine Daten): {unchecked}\n\nNeue Felder, die die Integration nicht nutzt: {new_fields}\n\nMit „OK“ wird ab jetzt Version {new} verwendet und die Integration läuft weiter."
           }
         },
         "error": {
@@ -210,7 +279,9 @@
           "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "Integration ist nicht geladen."
+          "entry_not_loaded": "Integration ist nicht geladen.",
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}",
+          "cause_changed": "Die Integration ist inzwischen aus einem anderen Grund pausiert. Schließe diesen Dialog und öffne unter „Reparaturen“ den neuen schoolboost-Eintrag."
         }
       }
     },
@@ -221,6 +292,14 @@
           "confirm": {
             "title": "schoolboost: Echtzeit-Fehler",
             "description": "Die Echtzeit-Verbindung meldete einen Fehler ({title}, {message}). Die Integration ist pausiert.\n\nMit „OK“ wird ein einzelner Testaufruf gemacht. Klappt er, läuft die Integration weiter; sonst bleibt sie pausiert."
+          },
+          "version": {
+            "title": "schoolboost: API-Version geändert",
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert.\n\nMit „OK“ wird Version {new} mit einem lesenden Testabgleich (etwa 12 Anfragen) geprüft: Sind alle Felder, die die Integration nutzt, unverändert? Übernommen wird dabei noch nichts."
+          },
+          "adopt": {
+            "title": "schoolboost: API-Version {new} übernehmen?",
+            "description": "Version {new} geprüft: {checked} genutzte Felder in {procedures} Abfragen sind unverändert.\n\nDerzeit nicht prüfbar (keine Daten): {unchecked}\n\nNeue Felder, die die Integration nicht nutzt: {new_fields}\n\nMit „OK“ wird ab jetzt Version {new} verwendet und die Integration läuft weiter."
           }
         },
         "error": {
@@ -228,7 +307,9 @@
           "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "Integration ist nicht geladen."
+          "entry_not_loaded": "Integration ist nicht geladen.",
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}",
+          "cause_changed": "Die Integration ist inzwischen aus einem anderen Grund pausiert. Schließe diesen Dialog und öffne unter „Reparaturen“ den neuen schoolboost-Eintrag."
         }
       }
     },
@@ -239,6 +320,14 @@
           "confirm": {
             "title": "schoolboost: API-Daten geändert",
             "description": "schoolboost hat auf {procedure} mit Daten geantwortet, die die Integration ({title}) nicht sicher lesen kann: {fields}. Die Integration ist pausiert, bis ein Update installiert ist.\n\nMit „OK“ wird es erneut versucht; weichen die Daten weiter ab, pausiert sie wieder."
+          },
+          "version": {
+            "title": "schoolboost: API-Version geändert",
+            "description": "schoolboost hat die API-Version von {old} auf {new} geändert. Die Integration ({title}) ist pausiert.\n\nMit „OK“ wird Version {new} mit einem lesenden Testabgleich (etwa 12 Anfragen) geprüft: Sind alle Felder, die die Integration nutzt, unverändert? Übernommen wird dabei noch nichts."
+          },
+          "adopt": {
+            "title": "schoolboost: API-Version {new} übernehmen?",
+            "description": "Version {new} geprüft: {checked} genutzte Felder in {procedures} Abfragen sind unverändert.\n\nDerzeit nicht prüfbar (keine Daten): {unchecked}\n\nNeue Felder, die die Integration nicht nutzt: {new_fields}\n\nMit „OK“ wird ab jetzt Version {new} verwendet und die Integration läuft weiter."
           }
         },
         "error": {
@@ -246,7 +335,9 @@
           "too_early": "Zu früh – erneuter Versuch frühestens {retry_after}."
         },
         "abort": {
-          "entry_not_loaded": "Integration ist nicht geladen."
+          "entry_not_loaded": "Integration ist nicht geladen.",
+          "probe_failed": "Version {new} weicht von dem ab, was die Integration erwartet – sie bleibt pausiert, bis ein Update installiert ist: {problems}",
+          "cause_changed": "Die Integration ist inzwischen aus einem anderen Grund pausiert. Schließe diesen Dialog und öffne unter „Reparaturen“ den neuen schoolboost-Eintrag."
         }
       }
     }
